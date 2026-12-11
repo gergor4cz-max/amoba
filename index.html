@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e12">
+<title>Amőba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e12;--bg2:#17171e;--bg3:#21212a;--line:#2b2b36;--cream:#f2ead8;--ink:#0e0e12;--muted:#8b8b99;
+  --x:#ff4d2e;--o:#4a76ff;--acid:#d7ff3a;--disp:"Unbounded",system-ui,sans-serif;--ease:cubic-bezier(.2,.9,.2,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--cream);font:15px/1.45 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{overflow:hidden}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:var(--bg3);border-radius:14px;padding:12px 16px;min-height:46px;font-weight:700;transition:transform .2s var(--ease),background .2s,color .2s,opacity .2s}
+button:active{transform:scale(.94)}
+button:disabled{opacity:.45;pointer-events:none}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 14px calc(110px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto}
+.disp{font-family:var(--disp);text-transform:uppercase;letter-spacing:-.02em}
+/* gombok */
+.cta{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:18px;background:var(--acid);color:var(--ink);font:800 16px var(--disp);text-transform:uppercase;letter-spacing:.03em}
+.cta .arr{display:inline-block;transition:transform .35s var(--ease)}
+.cta:hover .arr{transform:translateX(6px)}
+.cta.ink{background:var(--ink);color:var(--cream)}
+.cta.sm{min-height:44px;width:auto;padding:0 16px;font-size:12px}
+.iconBtn{width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:15px;background:var(--bg2);flex:none}
+.iconBtn svg{width:22px;height:22px}
+.iconBtn.danger{color:var(--x)}
+/* szegmens választó csúszó jelölővel */
+.seg{position:relative;display:flex;padding:4px;border-radius:15px;background:var(--bg);margin-bottom:10px}
+.seg .pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:11px;background:var(--acid);transition:transform .45s var(--ease),width .45s var(--ease)}
+.seg button{flex:1;position:relative;z-index:1;background:transparent;min-height:40px;padding:8px 4px;border-radius:11px;font-size:13px;opacity:.6}
+.seg button.on{opacity:1;color:var(--ink)}
+.cream .seg,.blue .seg{background:rgba(14,14,18,.1)}
+.cream .seg .pill,.blue .seg .pill{background:var(--ink)}
+.cream .seg button.on,.blue .seg button.on{color:var(--cream)}
+/* kártyák */
+.card{position:relative;overflow:hidden;background:var(--bg2);border-radius:26px;padding:18px;margin-bottom:14px}
+.card.cream{background:var(--cream);color:var(--ink)}
+.card.blue{background:var(--o);color:var(--ink)}
+.card h2{position:relative;font:900 30px/1 var(--disp);text-transform:uppercase;letter-spacing:-.03em;margin:2px 0 16px}
+.card h3{font:700 12px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.card>*:not(.art){position:relative}
+.art{position:absolute;pointer-events:none}
+.heroArt{right:-34px;top:-30px;width:170px;height:150px;animation:float 7s ease-in-out infinite}
+.botArt{right:-40px;top:-40px;width:150px;height:150px;opacity:.18;animation:spin 18s linear infinite}
+@keyframes float{50%{transform:translateY(10px) rotate(6deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+/* listák */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:var(--bg3)}
+.item.me{box-shadow:inset 0 0 0 2px var(--acid)}
+.item .grow{flex:1;min-width:0}
+.item .t{font-weight:700;overflow-wrap:anywhere}
+.item .sub{color:var(--muted);font-size:13px}
+.item button{min-height:38px;padding:8px 14px;font-size:13px;background:var(--cream);color:var(--ink);border-radius:12px}
+.item button.go{background:var(--acid)}
+.item .pts{font:800 15px var(--disp)}
+.item .pos{width:26px;text-align:center;font:800 14px var(--disp);color:var(--muted)}
+.empty{color:var(--muted);font-size:14px}
+.av{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font:800 15px var(--disp);text-transform:uppercase}
+.av.sm{width:26px;height:26px;border-radius:9px;font-size:11px}
+.tag{display:inline-block;font:700 10px var(--disp);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:var(--line);color:var(--muted);margin-left:6px;vertical-align:2px}
+.tag.ranked{background:var(--acid);color:var(--ink)}
+.tag.turn{background:var(--x);color:var(--ink);animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.08)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--bg3);border-radius:999px;padding:4px 12px 4px 4px;font-size:14px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acid);box-shadow:0 0 0 0 rgba(215,255,58,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(215,255,58,0)}100%{box-shadow:0 0 0 0 rgba(215,255,58,0)}}
+/* várakozás */
+#waitBox{display:flex;align-items:center;gap:14px}
+#waitBox b{display:block;font:800 15px var(--disp);text-transform:uppercase}
+#waitBox small{color:rgba(14,14,18,.6)}
+#waitBox button{flex:none;background:var(--ink);color:var(--cream)}
+.loader{position:relative;width:52px;height:52px;flex:none;border-radius:16px;background:var(--ink)}
+.loader span{position:absolute;inset:0;display:grid;place-items:center;font:900 24px var(--disp);animation:swapxo 1.6s var(--ease) infinite}
+.loader .lx{color:var(--x)}.loader .lo{color:var(--o);animation-delay:-.8s}
+@keyframes swapxo{0%,35%{transform:scale(1) rotate(0);opacity:1}50%,85%{transform:scale(0) rotate(180deg);opacity:0}100%{transform:scale(1) rotate(360deg);opacity:1}}
+/* fejléc, menü */
+header.top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+.wordmark{flex:1;display:flex;align-items:center;gap:8px;font:900 21px/1 var(--disp);letter-spacing:.02em}
+.wordmark svg{width:30px;height:30px}
+.meBtn{display:flex;align-items:center;gap:8px;background:var(--bg2);padding:5px 12px 5px 5px;border-radius:999px;min-height:40px;font-size:14px}
+.meBtn .rt{font:700 12px var(--disp);color:var(--acid)}
+nav.tabs{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;padding:6px;background:rgba(23,23,30,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+nav.tabs button{position:relative;z-index:1;background:transparent;display:flex;align-items:center;gap:7px;padding:10px 14px;border-radius:18px;color:var(--muted);font-size:13px;min-height:46px}
+nav.tabs button svg{width:20px;height:20px}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs .ind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;background:var(--acid);transition:transform .5s var(--ease),width .5s var(--ease)}
+/* ranglista */
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:8px;margin:8px 0 14px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.pod .av{width:54px;height:54px;border-radius:18px;font-size:20px}
+.pod .nm{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .pp{font:700 12px var(--disp);color:var(--muted)}
+.pod .blk{width:100%;border-radius:18px 18px 8px 8px;display:flex;justify-content:center;padding-top:10px;font:900 30px var(--disp);color:var(--ink);transform-origin:bottom}
+.pod.p1 .blk{height:128px;background:var(--acid)}
+.pod.p2 .blk{height:94px;background:var(--cream)}
+.pod.p3 .blk{height:68px;background:var(--x)}
+/* profil */
+.profTop{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.profTop .av{width:66px;height:66px;border-radius:22px;font-size:26px}
+.profTop .nm{font:900 26px/1 var(--disp);text-transform:uppercase;overflow-wrap:anywhere}
+.profTop small{opacity:.6;font-weight:500}
+.bigNum{font:900 72px/1 var(--disp);letter-spacing:-.04em;margin:10px 0 2px}
+.bigLbl{font:700 11px var(--disp);letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat3 div{background:rgba(14,14,18,.08);border-radius:14px;padding:10px;text-align:center}
+.stat3 b{display:block;font:800 22px var(--disp)}
+.stat3 small{font-size:12px;opacity:.6}
+.wr{height:10px;border-radius:5px;background:rgba(14,14,18,.1);margin-top:14px;overflow:hidden}
+.wr i{display:block;height:100%;width:0;background:var(--x);border-radius:5px}
+.plus{color:#7dff6a;font-weight:800}.minus{color:var(--x);font-weight:800}
+/* belépés */
+.authWrap{max-width:420px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 18px 30px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:22px;perspective:700px}
+.tile{aspect-ratio:1;border-radius:16px;background:var(--bg2);display:grid;place-items:center;font:900 26px var(--disp);transition:background .3s}
+.tile.x{color:var(--x)}.tile.o{color:var(--o)}
+.tile.win{background:var(--acid);color:var(--ink)}
+h1.huge{font:900 clamp(50px,17vw,80px)/.9 var(--disp);letter-spacing:-.05em;margin:0;text-transform:uppercase}
+h1.huge span{display:inline-block}
+.lead{color:var(--muted);margin:12px 0 22px;font-size:16px}
+.authCard label{display:block;font:700 11px var(--disp);letter-spacing:.1em;text-transform:uppercase;margin:16px 0 7px;opacity:.6}
+.authCard input{width:100%;background:#fff;color:var(--ink);border:2px solid transparent;border-radius:14px;padding:13px 14px;min-height:52px;transition:border-color .2s}
+.authCard input:focus{outline:none;border-color:var(--ink)}
+.err{color:#c4290f;font-size:14px;font-weight:700;min-height:20px;margin:12px 0 4px}
+/* játék */
+.gtop{display:flex;align-items:center;gap:7px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
+.plate{position:relative;overflow:hidden;flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:17px;background:var(--bg2);transition:background .4s,color .4s,transform .4s var(--ease)}
+.plate .sym{font:900 24px/1 var(--disp);transition:color .4s}
+.plate.x .sym{color:var(--x)}.plate.o .sym{color:var(--o)}
+.plate.x.active{background:var(--x)}.plate.o.active{background:var(--o)}
+.plate.active{color:var(--ink);transform:scale(1.03)}
+.plate.active .sym{color:var(--ink)}
+.plate .pi{min-width:0;display:flex;flex-direction:column}
+.plate .nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate .rt{font-size:11px;opacity:.65}
+.plate .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--ink);opacity:.35;transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
+#timer{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--ink);font:800 14px var(--disp);font-variant-numeric:tabular-nums}
+#timer:empty{background:var(--bg2)}
+#timer.low{background:var(--x);animation:beat .9s ease-in-out infinite}
+#boardWrap{flex:1;position:relative;min-height:0;margin:0 8px;border-radius:26px;overflow:hidden;background:#121218}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.gbar{display:flex;align-items:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+#gStatus{flex:1;font-size:14px;color:var(--muted);line-height:1.25}
+#gStatus b{color:var(--cream)}
+#result{position:absolute;left:10px;right:10px;bottom:10px;max-width:440px;margin:0 auto;border-radius:24px;padding:20px 18px 18px;text-align:center;background:var(--cream);color:var(--ink)}
+#result.win{background:var(--acid)}
+#resTitle{font:900 clamp(26px,9vw,42px)/1 var(--disp);letter-spacing:-.04em;text-transform:uppercase}
+#resTitle span{display:inline-block}
+#resSub{opacity:.6;font-weight:500;margin-top:6px}
+#resDelta{font:900 24px var(--disp);margin-top:4px}
+#resDelta.plus{color:#1a7a14}#resDelta.minus{color:#c4290f}
+#result .row{margin-top:14px}
+#result button.again{background:var(--ink);color:var(--cream)}
+/* VS intró */
+#vs{position:fixed;inset:0;z-index:40;overflow:hidden}
+.vsHalf{position:absolute;left:0;right:0;height:57%;display:flex;flex-direction:column;justify-content:center;padding:0 26px;color:var(--ink);overflow:hidden}
+.vsX{top:0;background:var(--x);clip-path:polygon(0 0,100% 0,100% 80%,0 100%);padding-bottom:8%}
+.vsO{bottom:0;background:var(--o);clip-path:polygon(0 20%,100% 0,100% 100%,0 100%);align-items:flex-end;text-align:right;padding-top:8%}
+.vsBig{position:absolute;font:900 64vh/1 var(--disp);opacity:.16}
+.vsX .vsBig{right:-6vw;top:-8vh}.vsO .vsBig{left:-6vw;bottom:-10vh}
+.vsTag{font:700 11px var(--disp);letter-spacing:.2em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+.vsName{font:900 clamp(30px,10vw,58px)/.95 var(--disp);text-transform:uppercase;letter-spacing:-.03em;max-width:100%;overflow-wrap:anywhere}
+.vsRt{font:700 14px var(--disp);opacity:.75;margin-top:8px}
+.vsMid{position:absolute;left:50%;top:50%;width:108px;height:108px;margin:-54px 0 0 -54px;border-radius:50%;background:var(--ink);color:var(--acid);display:grid;place-items:center;font:900 40px var(--disp);z-index:2;box-shadow:0 0 0 8px var(--ink)}
+.vsInfo{position:absolute;left:0;right:0;top:calc(50% + 72px);text-align:center;font:700 11px var(--disp);letter-spacing:.22em;color:var(--cream);z-index:2;text-transform:uppercase}
+/* képernyőváltás */
+#wipe{position:fixed;inset:0;z-index:45;background:var(--acid);display:grid;place-items:center}
+#wipe svg{width:72px;height:72px}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--cream);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:14px;max-width:90%;z-index:50;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* háttér: pontrács, mozgó szövegsávok, lebegő formák (parallax: --sy görgetés, --px/--py egér) */
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#2e2e3a 1.4px,transparent 1.7px);background-size:26px 26px;translate:0 calc(var(--sy,0) * -.15px);-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 40%,#000 30%,transparent 85%);mask-image:radial-gradient(ellipse 90% 70% at 50% 40%,#000 30%,transparent 85%)}
+.band{position:absolute;left:-30%;right:-30%;rotate:-9deg;font:900 72px/1 var(--disp);text-transform:uppercase;white-space:nowrap;translate:calc(var(--px,0) * 14px) calc(var(--sy,0) * var(--k) * -1px)}
+.band .mq{display:flex;width:max-content;animation:mq 60s linear infinite}
+.band span{padding-right:.4em}
+.band.b1{top:14%;--k:.25;color:transparent;-webkit-text-stroke:1.5px rgba(242,234,216,.1)}
+.band.b2{top:58%;--k:.45;color:rgba(215,255,58,.06)}
+.band.b2 .mq{animation-direction:reverse;animation-duration:75s}
+.band.b3{top:88%;--k:.6;color:transparent;-webkit-text-stroke:1.5px rgba(74,118,255,.22);font-size:54px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.shp{position:absolute;translate:calc(var(--px,0) * var(--k) * 40px) calc(var(--sy,0) * var(--k) * -1px + var(--py,0) * var(--k) * 30px)}
+.shp svg{display:block;width:100%;height:100%;animation:drift var(--d,14s) ease-in-out infinite}
+@keyframes drift{33%{transform:translate(14px,-18px) rotate(14deg)}66%{transform:translate(-10px,10px) rotate(-8deg)}}
+.shp.s1{width:190px;height:190px;left:-60px;top:30%;--k:.35;opacity:.22}
+.shp.s2{width:230px;height:230px;right:-90px;top:46%;--k:.55;opacity:.2}
+.shp.s2 svg{animation:spin 40s linear infinite}
+.shp.s3{width:70px;height:70px;right:12%;top:8%;--k:.2;opacity:.35;--d:11s}
+.shp.s4{width:110px;height:110px;left:8%;top:78%;--k:.7;opacity:.25;--d:17s}
+.shp.s5{width:34px;height:34px;left:62%;top:36%;--k:.4;opacity:.5;--d:9s}
+.shp.s6{width:46px;height:46px;left:18%;top:62%;--k:.5;opacity:.4;--d:12s}
+.shp.s7{width:140px;height:140px;right:-30px;top:92%;--k:.9;opacity:.2;--d:19s}
+.screen{z-index:1}
+#game{background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 48 48"><path d="M7 7l15 15M22 7L7 22" stroke="#ff4d2e" stroke-width="5.5" stroke-linecap="round" fill="none"/><circle cx="32" cy="32" r="9" stroke="#4a76ff" stroke-width="5.5" fill="none"/></symbol>
+  <symbol id="logoInk" viewBox="0 0 48 48"><path d="M7 7l15 15M22 7L7 22" stroke="#0e0e12" stroke-width="5.5" stroke-linecap="round" fill="none"/><circle cx="32" cy="32" r="9" stroke="#0e0e12" stroke-width="5.5" fill="none"/></symbol>
+</svg>
+
+<div id="bg" aria-hidden="true">
+  <div class="band b1"><div class="mq"><span>Öt egy sorban ✕ végtelen tábla ◯ ranked ✕</span><span>Öt egy sorban ✕ végtelen tábla ◯ ranked ✕</span></div></div>
+  <div class="band b2"><div class="mq"><span>X vs O ✕ ki a jobb? ◯ X vs O ✕ ki a jobb? ◯</span><span>X vs O ✕ ki a jobb? ◯ X vs O ✕ ki a jobb? ◯</span></div></div>
+  <div class="band b3"><div class="mq"><span>amőba ◯ amőba ✕ amőba ◯ amőba ✕</span><span>amőba ◯ amőba ✕ amőba ◯ amőba ✕</span></div></div>
+  <div class="shp s1"><svg viewBox="0 0 100 100"><path d="M18 18l64 64M82 18L18 82" stroke="#ff4d2e" stroke-width="14" stroke-linecap="round" fill="none"/></svg></div>
+  <div class="shp s2"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" stroke="#4a76ff" stroke-width="12" fill="none" stroke-dasharray="24 12"/></svg></div>
+  <div class="shp s3"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" stroke="#d7ff3a" stroke-width="16" fill="none"/></svg></div>
+  <div class="shp s4"><svg viewBox="0 0 100 100"><path d="M20 20l60 60M80 20L20 80" stroke="#f2ead8" stroke-width="12" stroke-linecap="round" fill="none"/></svg></div>
+  <div class="shp s5"><svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="16" fill="#d7ff3a"/></svg></div>
+  <div class="shp s6"><svg viewBox="0 0 100 100"><path d="M22 22l56 56M78 22L22 78" stroke="#4a76ff" stroke-width="18" stroke-linecap="round" fill="none"/></svg></div>
+  <div class="shp s7"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" stroke="#ff4d2e" stroke-width="12" fill="none"/></svg></div>
+</div>
+
+<div id="setup" class="screen" hidden>
+  <div class="authWrap"><h1 class="huge">Amőba</h1><p class="lead">Hiányzik a Supabase beállítás: az index.html elején add meg a SUPABASE_URL és SUPABASE_KEY értékét (lásd README.md).</p></div>
+</div>
+
+<div id="auth" class="screen" hidden>
+  <div class="scroll" style="padding-bottom:30px"><div class="authWrap">
+    <div class="tiles" id="tiles" aria-hidden="true"></div>
+    <h1 class="huge" id="authTitle">Amőba</h1>
+    <p class="lead">Öt egy sorban. Végtelen tábla. Te az osztály ellen.</p>
+    <div class="card cream authCard">
+      <div class="seg" id="authSeg"><i class="pill"></i><button type="button" data-m="login" class="on">Belépés</button><button type="button" data-m="reg">Regisztráció</button></div>
+      <form id="authForm" autocomplete="on">
+        <label for="aUser">Felhasználónév</label><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16" placeholder="kisbetű, szám, _ (3–16)">
+        <label for="aPass">Jelszó</label><input id="aPass" type="password" autocomplete="current-password" placeholder="legalább 6 karakter">
+        <div id="fCode" hidden><label for="aCode">Osztálykód</label><input id="aCode" autocapitalize="none" spellcheck="false" placeholder="kérdezd meg, aki létrehozta"></div>
+        <div class="err" id="aErr"></div>
+        <button class="cta ink" id="aBtn">Belépés <span class="arr">→</span></button>
+      </form>
+    </div>
+  </div></div>
+</div>
+
+<div id="lobby" class="screen" hidden>
+  <header class="top">
+    <div class="wordmark"><svg><use href="#logo"/></svg>AMŐBA</div>
+    <button class="meBtn" id="meTag" aria-label="Profil"></button>
+    <button class="iconBtn" id="bLogout" aria-label="Kilépés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
+  </header>
+  <div class="scroll" id="lobScroll"><div class="wrap">
+    <section id="tGames">
+      <div class="card cream" id="heroCard">
+        <svg class="art heroArt" viewBox="0 0 170 150" aria-hidden="true"><path d="M20 20l60 60M80 20l-60 60" stroke="#ff4d2e" stroke-width="18" stroke-linecap="round"/><circle cx="118" cy="98" r="32" stroke="#4a76ff" stroke-width="18" fill="none"/></svg>
+        <h2>Új<br>meccs</h2>
+        <div id="newForm">
+          <div class="seg" id="modeSeg"><i class="pill"></i><button data-v="1" class="on">Ranked</button><button data-v="0">Barátságos</button></div>
+          <div class="seg" id="secSeg"><i class="pill"></i><button data-v="30">30 mp</button><button data-v="60" class="on">1 perc</button><button data-v="120">2 perc</button><button data-v="0">∞</button></div>
+          <button class="cta ink" id="bCreate">Kiírás <span class="arr">→</span></button>
+        </div>
+        <div id="waitBox" hidden>
+          <div class="loader"><span class="lx">X</span><span class="lo">O</span></div>
+          <div style="flex:1;min-width:0"><b>Ellenfélre vársz…</b><small id="waitInfo"></small></div>
+          <button id="bCancelWait">Mégse</button>
+        </div>
+      </div>
+      <div class="card blue">
+        <svg class="art botArt" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" stroke="#0e0e12" stroke-width="12" fill="none" stroke-dasharray="20 10"/></svg>
+        <h2>Gép<br>ellen</h2>
+        <div class="seg" id="botSeg"><i class="pill"></i><button data-v="1">Könnyű</button><button data-v="2" class="on">Közepes</button><button data-v="3">Nehéz</button></div>
+        <div class="seg" id="sideSeg"><i class="pill"></i><button data-v="1" class="on">Én kezdek</button><button data-v="2">Gép kezd</button><button data-v="r">Véletlen</button></div>
+        <div class="row"><button class="cta ink" id="bBot">Kihívom <span class="arr">→</span></button><button class="cta" id="bBotCont" hidden style="flex:.6">Folyt.</button></div>
+      </div>
+      <div class="card"><h3>Játékaid</h3><div class="list" id="myGames"></div></div>
+      <div class="card"><h3>Kiírt meccsek</h3><div class="list" id="openGames"></div></div>
+      <div class="card"><h3>Élő meccsek</h3><div class="list" id="liveGames"></div></div>
+      <div class="card"><h3>Online</h3><div class="chips" id="onlineList"></div></div>
+    </section>
+    <section id="tRank" hidden>
+      <div class="podium" id="podium"></div>
+      <div class="card" id="rankCard"><div class="list" id="rankList"></div></div>
+    </section>
+    <section id="tProfile" hidden>
+      <div class="card cream">
+        <div class="profTop"><span class="av" id="pAv"></span><div style="min-width:0"><div class="nm" id="profName"></div><small id="pRank"></small></div></div>
+        <div class="bigNum" id="pRating">0</div><div class="bigLbl">pont</div>
+        <div class="stat3"><div><b id="pWins"></b><small>győzelem</small></div><div><b id="pLosses"></b><small>vereség</small></div><div><b id="pGames"></b><small>meccs</small></div></div>
+        <div class="wr"><i id="pWr"></i></div>
+      </div>
+      <div class="card"><h3>Lejátszott meccsek</h3><div class="list" id="history"></div></div>
+    </section>
+  </div></div>
+  <nav class="tabs" id="tabs">
+    <i class="ind"></i>
+    <button data-t="tGames" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Játék</button>
+    <button data-t="tRank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Ranglista</button>
+    <button data-t="tProfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
+  </nav>
+</div>
+
+<div id="game" class="screen" hidden>
+  <div class="gtop">
+    <button class="iconBtn" id="bBack" aria-label="Vissza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="plate x" id="plX"><span class="sym">X</span><div class="pi"><span class="nm"></span><span class="rt"></span></div><i class="bar"></i></div>
+    <div id="timer"></div>
+    <div class="plate o" id="plO"><span class="sym">O</span><div class="pi"><span class="nm"></span><span class="rt"></span></div><i class="bar"></i></div>
+  </div>
+  <div id="boardWrap">
+    <canvas id="board"></canvas>
+    <div id="result" hidden>
+      <div id="resTitle"></div><div id="resSub"></div><div id="resDelta"></div>
+      <div class="row"><button class="again" id="bRematch" hidden>Újra</button><button class="cta ink" id="bResBack">Lobby</button></div>
+    </div>
+  </div>
+  <div class="gbar">
+    <span id="gStatus"></span>
+    <button class="iconBtn" id="bCenter" aria-label="Középre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <button id="bClaim" class="cta sm" hidden>Győzelem (idő)</button>
+    <button class="iconBtn danger" id="bResign" aria-label="Feladom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button>
+  </div>
+</div>
+
+<div id="vs" hidden>
+  <div class="vsHalf vsX"><div class="vsBig">X</div><div class="vsTag">X · kezd</div><div class="vsName" id="vsNX"></div><div class="vsRt" id="vsRX"></div></div>
+  <div class="vsHalf vsO"><div class="vsBig">O</div><div class="vsTag">O</div><div class="vsName" id="vsNO"></div><div class="vsRt" id="vsRO"></div></div>
+  <div class="vsMid">VS</div>
+  <div class="vsInfo" id="vsInfo"></div>
+</div>
+<div id="wipe" hidden><svg><use href="#logoInk"/></svg></div>
+<div id="toast"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// ===== BEÁLLÍTÁS: a Supabase projekt adatai (Project Settings → API) =====
+const SUPABASE_URL = 'https://gqztlselpkanshjdhhhm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_rJiJKvR1s2To4dyHDAhsrg_g73SUTWM';   // csak a nyilvános (publishable / anon) kulcs! a secret / service_role kulcs SOHA nem kerülhet ide
+// =========================================================================
+
+const EMAIL_DOMAIN = 'example.com';   // a felhasználónévből képzett belső e-mail címhez; levél nem megy ki
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G = window.gsap && !RM ? window.gsap : null;   // animáció csak ha betöltött és nincs "kevesebb mozgás" kérés
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) e.append(c);
+  return e;
+};
+const configured = !SUPABASE_URL.startsWith('IDE_');
+const sb = configured ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+const BOT = 'bot';
+const LV = { 1: { name: 'könnyű', t: 300, d: 2, pick: 4 }, 2: { name: 'közepes', t: 900, d: 5, pick: 1 }, 3: { name: 'nehéz', t: 2500, d: 40, pick: 1 } };
+let me = null, current = null, online = new Set(), channels = [], botGame = null;
+const profiles = new Map(), games = new Map();
+const name = id => id === BOT ? 'Gép (' + LV[botGame?.lv || 2].name + ')' : profiles.get(id)?.username || '…';
+const rating = id => profiles.get(id)?.rating ?? '';
+const cur = () => current === BOT ? botGame : games.get(current);
+const timeLabel = g => g.move_seconds ? g.move_seconds + ' mp / lépés' : 'korlátlan idő';
+
+// ================= effekt-segédek =================
+const AV = [['#ff4d2e', '#0e0e12'], ['#4a76ff', '#0e0e12'], ['#d7ff3a', '#0e0e12'], ['#f2ead8', '#0e0e12'], ['#ff9f1c', '#0e0e12'], ['#2ec4b6', '#0e0e12'], ['#f15bb5', '#0e0e12'], ['#9b8cff', '#0e0e12']];
+function avatar(id, small) {
+  const n = name(id);
+  let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const [bg, fg] = id === BOT ? ['#0e0e12', '#d7ff3a'] : AV[h % AV.length];
+  return el('span', { class: 'av' + (small ? ' sm' : ''), text: n[0] || '?', style: `background:${bg};color:${fg}` });
+}
+function placeSeg(seg) {
+  const on = seg.querySelector('button.on'), pill = seg.querySelector('.pill');
+  if (on && pill && on.offsetWidth) { pill.style.width = on.offsetWidth + 'px'; pill.style.transform = `translateX(${on.offsetLeft}px)`; }
+}
+function placeInd() {
+  const on = $('tabs').querySelector('button.on'), ind = $('tabs').querySelector('.ind');
+  if (on && on.offsetWidth) { ind.style.width = on.offsetWidth + 'px'; ind.style.transform = `translateX(${on.offsetLeft}px)`; }
+}
+const placeAll = () => requestAnimationFrame(() => { document.querySelectorAll('.seg').forEach(placeSeg); placeInd(); });
+function segClick(seg, cb) {
+  seg.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of seg.querySelectorAll('button')) x.classList.toggle('on', x === b);
+    placeSeg(seg); cb(b.dataset.v ?? b.dataset.m);
+  };
+}
+const segVal = id => $(id).querySelector('button.on').dataset.v;
+function shake(t, a = 10) {
+  if (G) G.fromTo(t, { x: 0, y: 0 }, { keyframes: { x: [a, -a * .8, a * .6, -a * .4, a * .2, 0], y: [-a * .5, a * .4, -a * .3, a * .2, 0, 0] }, duration: .42, ease: 'none', clearProps: 'transform' });
+}
+function letters(node, text) { node.replaceChildren(...[...text].map(ch => el('span', { text: ch === ' ' ? ' ' : ch }))); }
+function countUp(node, to, fmt = v => v) {
+  if (!G) { node.textContent = fmt(to); return; }
+  const o = { v: 0 };
+  G.to(o, { v: to, duration: 1.1, ease: 'power3.out', onUpdate: () => node.textContent = fmt(Math.round(o.v)) });
+}
+const seen = new Set();   // új listaelemek beúsztatása (csak az újak)
+function animateIn(box) {
+  if (!G) return;
+  const fresh = [...box.children].filter(c => c.dataset.k && !seen.has(c.dataset.k));
+  fresh.forEach(c => seen.add(c.dataset.k));
+  if (fresh.length) G.from(fresh, { opacity: 0, x: -16, duration: .45, stagger: .05, ease: 'power3.out', clearProps: 'all' });
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+const errText = e => (e && (e.message || e.error_description)) || String(e);
+const buzz = p => navigator.vibrate && navigator.vibrate(p);
+
+// ================= képernyők és átmenetek =================
+let curScreen = null;
+function swap(s) {
+  for (const k of ['setup', 'auth', 'lobby', 'game']) $(k).hidden = k !== s;
+  curScreen = s;
+  placeAll();
+  if (s === 'game') draw();
+  if (!G) return;
+  if (s === 'lobby') G.from('#tGames > .card, header.top', { y: 26, opacity: 0, duration: .55, stagger: .06, ease: 'power3.out', clearProps: 'all' });
+  if (s === 'auth') {
+    G.from('#authTitle span', { yPercent: 110, opacity: 0, duration: .6, stagger: .05, ease: 'back.out(1.8)' });
+    G.from('.authCard', { y: 40, opacity: 0, duration: .6, delay: .2, ease: 'power3.out', clearProps: 'all' });
+  }
+}
+// kitöltő "függöny" a képernyőváltáshoz
+async function wipe(mid) {
+  if (!G) { mid(); return; }
+  const w = $('wipe'); w.hidden = false;
+  await G.fromTo(w, { clipPath: 'polygon(0 0,0 0,-20% 100%,0 100%)' }, { clipPath: 'polygon(0 0,120% 0,100% 100%,0 100%)', duration: .3, ease: 'power3.in' });
+  mid();
+  await G.fromTo(w, { clipPath: 'polygon(0 0,120% 0,100% 100%,0 100%)' }, { clipPath: 'polygon(120% 0,120% 0,100% 100%,100% 100%)', duration: .34, ease: 'power3.out' });
+  w.hidden = true;
+}
+function show(s, how) { if (how === 'wipe' && curScreen && curScreen !== s) return wipe(() => { swap(s); render(); }); swap(s); }
+window.addEventListener('resize', () => { placeAll(); draw(); });
+// háttér-parallax: görgetésre és egérmozgásra a rétegek eltérő sebességgel mozdulnak
+const bgEl = $('bg');
+for (const s of document.querySelectorAll('.scroll')) s.addEventListener('scroll', () => bgEl.style.setProperty('--sy', s.scrollTop), { passive: true });
+if (!RM) document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  bgEl.style.setProperty('--px', (e.clientX / innerWidth - .5) * 2); bgEl.style.setProperty('--py', (e.clientY / innerHeight - .5) * 2);
+}, { passive: true });
+
+// VS intró meccs előtt: két fél becsúszik, "VS" becsapódik, aztán szétnyílik a táblára
+function vsIntro(g, mid) {
+  $('vsNX').textContent = name(g.x_player); $('vsRX').textContent = g.x_player === BOT ? 'engine' : rating(g.x_player) + ' pont';
+  $('vsNO').textContent = name(g.o_player); $('vsRO').textContent = g.o_player === BOT ? 'engine' : rating(g.o_player) + ' pont';
+  $('vsInfo').textContent = g.id === BOT ? 'Gép ellen · ' + LV[g.lv].name : (g.ranked ? 'Ranked' : 'Barátságos') + ' · ' + timeLabel(g);
+  const v = $('vs'); v.hidden = false;
+  if (!G) return new Promise(res => setTimeout(() => { mid(); v.hidden = true; res(); }, 900));
+  buzz([20, 60, 40]);
+  return new Promise(res => {
+    G.timeline({ onComplete: () => { v.hidden = true; res(); } })
+      .set('.vsX, .vsO', { yPercent: 0 })
+      .set('.vsMid, .vsInfo', { clearProps: 'all' })
+      .fromTo('.vsX', { xPercent: -105 }, { xPercent: 0, duration: .5, ease: 'power4.out' })
+      .fromTo('.vsO', { xPercent: 105 }, { xPercent: 0, duration: .5, ease: 'power4.out' }, '<.06')
+      .fromTo('.vsBig', { scale: 1.5 }, { scale: 1, duration: 1.2, ease: 'power2.out' }, '<')
+      .fromTo('.vsTag, .vsName, .vsRt', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: .4, stagger: .05, ease: 'back.out(2)' }, '-=.9')
+      .fromTo('.vsMid', { scale: 5, rotation: -40, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: .3, ease: 'expo.in' }, '-=.35')
+      .add(() => shake('#vs', 16))
+      .fromTo('.vsInfo', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .3 })
+      .add(mid, '+=.75')
+      .to('.vsX', { yPercent: -105, duration: .5, ease: 'power3.in' })
+      .to('.vsO', { yPercent: 105, duration: .5, ease: 'power3.in' }, '<')
+      .to('.vsMid, .vsInfo', { scale: 0, opacity: 0, duration: .3, ease: 'back.in(2)' }, '<');
+  });
+}
+
+// ================= belépés =================
+let authMode = 'login';
+function setAuthMode(m) {
+  authMode = m;
+  for (const b of $('authSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.m === m || (m === 'finish' && b.dataset.m === 'reg'));
+  placeSeg($('authSeg'));
+  $('fCode').hidden = m === 'login';
+  $('aPass').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  $('aBtn').firstChild.textContent = m === 'login' ? 'Belépés ' : 'Regisztráció ';
+  $('aErr').textContent = '';
+}
+segClick($('authSeg'), setAuthMode);
+letters($('authTitle'), 'Amőba');
+$('authForm').onsubmit = async e => {
+  e.preventDefault();
+  const u = $('aUser').value.trim().toLowerCase(), p = $('aPass').value, code = $('aCode').value.trim();
+  $('aErr').textContent = '';
+  const fail = msg => { $('aErr').textContent = msg; shake('.authCard', 8); };
+  if (!/^[a-z0-9_]{3,16}$/.test(u)) return fail('A név 3–16 karakter: kisbetű, szám vagy _');
+  if (p.length < 6) return fail('A jelszó legalább 6 karakter');
+  if (authMode !== 'login' && !code) return fail('Add meg az osztálykódot');
+  $('aBtn').disabled = true;
+  try {
+    const email = u + '@' + EMAIL_DOMAIN;
+    if (authMode === 'login') {
+      const { error } = await sb.auth.signInWithPassword({ email, password: p });
+      if (error) throw new Error(/invalid/i.test(error.message) ? 'Hibás név vagy jelszó' : error.message);
+    } else {
+      let { error } = await sb.auth.signUp({ email, password: p });
+      if (error && /registered|exists/i.test(error.message)) ({ error } = await sb.auth.signInWithPassword({ email, password: p }));
+      if (error) throw error;
+      const { data } = await sb.auth.getSession();
+      if (!data.session) throw new Error('A Supabase-ben ki kell kapcsolni az e-mail megerősítést (README 3. lépés)');
+      const r = await sb.rpc('join_with_code', { uname: u, code });
+      if (r.error) throw r.error;
+    }
+    await afterLogin(true);
+  } catch (err) { fail(errText(err)); }
+  $('aBtn').disabled = false;
+};
+
+// belépő oldal: forgó X/O csempék, néha kirakódik egy nyerő ötös
+const tiles = Array.from({ length: 15 }, () => $('tiles').appendChild(el('div', { class: 'tile' })));
+const setTile = (t, s) => { t.className = 'tile ' + s; t.textContent = s.toUpperCase(); };
+tiles.forEach(t => setTile(t, ['x', 'o', '', ''][Math.random() * 4 | 0]));
+function flip(t, s, win) {
+  if (!G) { setTile(t, s); if (win) t.classList.add('win'); return; }
+  G.to(t, { rotationY: 90, duration: .14, ease: 'power2.in', onComplete: () => { setTile(t, s); if (win) t.classList.add('win'); G.to(t, { rotationY: 0, duration: .32, ease: 'back.out(2.5)' }); } });
+}
+let tileStep = 0;
+if (G) setInterval(() => {
+  if ($('auth').hidden || document.hidden) return;
+  if (++tileStep % 16 === 0) {
+    const row = tiles.slice((Math.random() * 3 | 0) * 5).slice(0, 5), s = Math.random() < .5 ? 'x' : 'o';
+    row.forEach((t, i) => setTimeout(() => flip(t, s, true), i * 90));
+    setTimeout(() => row.forEach(t => t.classList.remove('win')), 1900);
+  } else flip(tiles[Math.random() * 15 | 0], ['x', 'o', ''][Math.random() * 3 | 0]);
+}, 280);
+
+async function afterLogin(anim) {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) { show('auth'); setAuthMode('login'); return; }
+  const { data: prof, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (error) { show('auth'); setAuthMode('login'); $('aErr').textContent = 'Szerverhiba: ' + error.message; return; }
+  if (!prof) {   // van fiók, de nincs profil: hiányzott vagy hibás volt az osztálykód
+    show('auth'); setAuthMode('finish');
+    $('aUser').value = user.email.split('@')[0];
+    $('aErr').textContent = 'Fejezd be a regisztrációt: add meg a jelszavad és az osztálykódot.';
+    return;
+  }
+  me = prof;
+  await loadAll();
+  subscribe();
+  show('lobby', anim ? 'wipe' : null); render();
+}
+$('bLogout').onclick = async () => {
+  for (const c of channels) sb.removeChannel(c);
+  channels = []; me = null; botGame = null; games.clear(); profiles.clear(); seen.clear();
+  await sb.auth.signOut();
+  show('auth', 'wipe'); setAuthMode('login');
+};
+
+// ================= adatok =================
+async function loadAll() {
+  const [p, g] = await Promise.all([
+    sb.from('profiles').select('*'),
+    sb.from('games').select('*')
+      .or(`status.eq.open,status.eq.active,x_player.eq.${me.id},o_player.eq.${me.id}`)
+      .order('created_at', { ascending: false }).limit(300),
+  ]);
+  if (p.error || g.error) { toast('Betöltési hiba: ' + errText(p.error || g.error)); return; }
+  profiles.clear(); for (const r of p.data) profiles.set(r.id, r);
+  games.clear(); for (const r of g.data) games.set(r.id, r);
+  me = profiles.get(me.id) || me;
+}
+function upsertGame(g) {
+  const old = games.get(g.id);
+  games.set(g.id, g);
+  // valaki csatlakozott a kiírt meccsemhez → bedob a meccsbe VS intróval
+  if (old && old.status === 'open' && g.status === 'active' && g.creator === me.id && current !== g.id) { render(); openGame(g.id, true); return; }
+  if (old && g.status === 'active' && g.moves.length > old.moves.length && myColor(g) === toMoveOf(g)) buzz(60);
+  render();
+}
+function subscribe() {
+  const db = sb.channel('db')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, ({ new: g }) => { if (g && g.id) upsertGame(g); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, ({ new: p }) => {
+      if (p && p.id) { profiles.set(p.id, p); if (p.id === me.id) me = p; render(); }
+    })
+    .subscribe();
+  const pres = sb.channel('online', { config: { presence: { key: me.id } } });
+  pres.on('presence', { event: 'sync' }, () => { online = new Set(Object.keys(pres.presenceState())); render(); })
+    .subscribe(s => { if (s === 'SUBSCRIBED') pres.track({ at: Date.now() }); });
+  channels = [db, pres];
+}
+// telefon alvás / háttér után a kimaradt változások pótlása
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && me) { await loadAll(); render(); } });
+
+const toMoveOf = g => g.moves.length % 2 === 0 ? 1 : 2;
+const myColor = g => g.x_player === me.id ? 1 : g.o_player === me.id ? 2 : 0;
+const isMyTurn = g => g.status === 'active' && myColor(g) === toMoveOf(g);
+const deadlineOf = g => Date.parse(g.turn_started) + g.move_seconds * 1000;
+
+async function rpc(fn, args) {
+  const { error } = await sb.rpc(fn, args);
+  if (error) { toast(errText(error)); return false; }
+  return true;
+}
+async function refreshGame(id) {
+  const { data } = await sb.from('games').select('*').eq('id', id).maybeSingle();
+  if (data) upsertGame(data);
+}
+
+// ================= gép ellen (helyi játszma, nem kerül a szerverre, nem ranked) =================
+let bw = null, brid = 0, botGen = 0;
+const bq = new Map();
+function botCall(msg) {
+  if (!bw) {
+    bw = new Worker('engine.js');
+    bw.onmessage = e => { const f = bq.get(e.data.rid); bq.delete(e.data.rid); if (f) f(e.data); };
+    bw.onerror = e => { toast('Engine hiba: ' + e.message); for (const f of bq.values()) f({ final: true, timeout: true }); bq.clear(); };
+  }
+  return new Promise(res => { msg.rid = ++brid; bq.set(msg.rid, res); bw.postMessage(msg); });
+}
+async function botMove(moves, lv) {
+  const L = LV[lv], t0 = Date.now(), end = t0 + L.t;
+  const p = await botCall({ cmd: 'pre', moves, time: L.t, t0 });
+  if (p.final) return p.move;
+  let roots = p.roots;
+  for (let d = 1; d <= L.d && roots.length > 1; d++) {
+    const r = await botCall({ cmd: 'search', moves, depth: d, roots, deadline: end });
+    if (r.timeout) break;
+    roots = r.res.sort((a, b) => b[2] - a[2]).map(q => [q[0], q[1]]);
+  }
+  return roots[Math.floor(Math.random() * Math.min(L.pick, roots.length))];   // könnyű: a legjobb 4 közül véletlenül
+}
+function findWin(moves) {
+  if (!moves.length) return null;
+  const occ = new Map(moves.map(([x, y], k) => [x + ',' + y, k % 2]));
+  const [x, y] = moves[moves.length - 1], c = occ.get(x + ',' + y);
+  for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+    let a = 0, b = 0;
+    while (occ.get((x + (a + 1) * dx) + ',' + (y + (a + 1) * dy)) === c) a++;
+    while (occ.get((x - (b + 1) * dx) + ',' + (y - (b + 1) * dy)) === c) b++;
+    if (a + b + 1 >= 5) return [x - b * dx, y - b * dy, x + a * dx, y + a * dy];
+  }
+  return null;
+}
+function botApply(x, y) {
+  const g = botGame;
+  g.moves = [...g.moves, [x, y]];
+  const w = findWin(g.moves);
+  if (w) Object.assign(g, { status: 'finished', win_line: w, result: 'five', winner: g.moves.length % 2 ? g.x_player : g.o_player });
+  if (current === BOT) renderGame(); else render();
+}
+async function botTurn() {
+  const g = botGame;
+  if (!g || g.status !== 'active' || isMyTurn(g)) return;
+  const my = botGen, t = Date.now();
+  const m = await botMove(g.moves.slice(), g.lv);
+  await new Promise(r => setTimeout(r, Math.max(0, 500 - (Date.now() - t))));   // ne "villanjon" a válasz
+  if (my !== botGen || !m) return;
+  botApply(m[0], m[1]);
+}
+async function startBot() {
+  const s = segVal('sideSeg'), side = s === 'r' ? (Math.random() < 0.5 ? 1 : 2) : +s;
+  botGen++;
+  botGame = { id: BOT, ranked: false, move_seconds: 0, status: 'active', lv: +segVal('botSeg'), moves: [], winner: null, result: null, win_line: null,
+    x_player: side === 1 ? me.id : BOT, o_player: side === 1 ? BOT : me.id };
+  await openGame(BOT, true); botTurn();
+}
+segClick($('botSeg'), () => {}); segClick($('sideSeg'), () => {});
+$('bBot').onclick = startBot;
+$('bRematch').onclick = startBot;
+$('bBotCont').onclick = () => openGame(BOT);
+
+// ================= lobby =================
+segClick($('modeSeg'), () => {}); segClick($('secSeg'), () => {});
+$('bCreate').onclick = async () => {
+  if (await rpc('create_game', { is_ranked: segVal('modeSeg') === '1', secs: +segVal('secSeg') })) { await loadAll(); render(); }
+};
+$('bCancelWait').onclick = async () => {
+  const g = [...games.values()].find(g => g.status === 'open' && g.creator === me.id);
+  if (g && await rpc('cancel_game', { gid: g.id })) { await loadAll(); render(); }
+};
+const TABS = ['tGames', 'tRank', 'tProfile'];
+let tabIdx = 0;
+function goTab(i) {
+  if (i === tabIdx) return;
+  const dir = i > tabIdx ? 1 : -1;
+  tabIdx = i;
+  $('tabs').querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === i));
+  TABS.forEach((t, j) => $(t).hidden = j !== i);
+  placeInd(); render(); placeAll();
+  $('lobScroll').scrollTop = 0;
+  if (!G) return;
+  G.fromTo('#' + TABS[i], { x: 50 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: 'power3.out', clearProps: 'all' });
+  if (i === 1) {
+    G.from('.pod .blk', { scaleY: 0, duration: .8, stagger: .12, ease: 'back.out(1.3)' });
+    G.from('.pod .av, .pod .nm, .pod .pp', { y: -24, opacity: 0, duration: .5, stagger: .04, delay: .35, ease: 'back.out(2)' });
+  }
+  if (i === 2) {
+    countUp($('pRating'), me.rating);
+    G.fromTo('#pWr', { width: 0 }, { width: winRate() + '%', duration: 1.2, delay: .2, ease: 'power3.out' });
+  }
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) goTab(TABS.indexOf(b.dataset.t)); };
+$('meTag').onclick = () => goTab(2);
+const winRate = () => me.games ? Math.round(me.wins / me.games * 100) : 0;
+
+function gameLine(g, right, key) {
+  const tags = [g.ranked ? el('span', { class: 'tag ranked', text: 'ranked' }) : el('span', { class: 'tag', text: 'barátságos' })];
+  if (isMyTurn(g)) tags.push(el('span', { class: 'tag turn', text: 'te jössz' }));
+  const open = g.status === 'open';
+  const title = el('div', { class: 't' }, el('span', { text: open ? name(g.creator) + ' · ' + rating(g.creator) : name(g.x_player) + ' vs ' + name(g.o_player) }), ...tags);
+  const sub = open ? timeLabel(g) : g.moves.length + ' lépés · ' + timeLabel(g);
+  return el('div', { class: 'item', 'data-k': key + g.id }, avatar(open ? g.creator : (myColor(g) === 2 ? g.x_player : g.o_player)), el('div', { class: 'grow' }, title, el('div', { class: 'sub', text: sub })), right);
+}
+function fill(box, items, emptyText) {
+  box.replaceChildren(...(items.length ? items : [el('div', { class: 'empty', text: emptyText })]));
+  animateIn(box);
+}
+
+function render() {
+  if (!me) return;
+  document.title = ([...games.values()].some(isMyTurn) ? '(Te jössz!) ' : '') + 'Amőba';
+  if (!$('lobby').hidden) renderLobby();
+  if (!$('game').hidden) renderGame();
+}
+let wasWaiting = false;
+function renderLobby() {
+  $('meTag').replaceChildren(avatar(me.id, true), el('span', { text: me.username }), el('span', { class: 'rt', text: me.rating }));
+  $('bBotCont').hidden = !(botGame && botGame.status === 'active');
+  const all = [...games.values()];
+  // saját kiírt meccs: várakozó animáció a kártyán
+  const myOpen = all.find(g => g.status === 'open' && g.creator === me.id);
+  $('newForm').hidden = !!myOpen; $('waitBox').hidden = !myOpen;
+  if (myOpen) $('waitInfo').textContent = (myOpen.ranked ? 'Ranked' : 'Barátságos') + ' · ' + timeLabel(myOpen);
+  if (G && !!myOpen !== wasWaiting) G.from(myOpen ? '#waitBox' : '#newForm', { opacity: 0, y: 14, duration: .4, ease: 'power3.out', clearProps: 'all', onStart: () => placeAll() });
+  wasWaiting = !!myOpen;
+  const mine = all.filter(g => g.status === 'active' && myColor(g)).sort((a, b) => isMyTurn(b) - isMyTurn(a));
+  fill($('myGames'), mine.map(g => gameLine(g, el('button', { class: isMyTurn(g) ? 'go' : '', text: isMyTurn(g) ? 'Lépek' : 'Megnyit', onclick: () => openGame(g.id) }), 'm')), 'Nincs folyamatban lévő meccsed.');
+  const open = all.filter(g => g.status === 'open' && g.creator !== me.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  fill($('openGames'), open.map(g => gameLine(g, el('button', { class: 'go', text: 'Beszállok', onclick: async () => { if (await rpc('join_game', { gid: g.id })) { await refreshGame(g.id); openGame(g.id, true); } } }), 'o')), 'Senki nem írt ki meccset.');
+  const live = all.filter(g => g.status === 'active' && !myColor(g));
+  fill($('liveGames'), live.map(g => gameLine(g, el('button', { text: 'Néz', onclick: () => openGame(g.id) }), 'l')), 'Most senki nem játszik.');
+  fill($('onlineList'), [...online].map(id => el('span', { class: 'chip', 'data-k': 'on' + id }, avatar(id, true), el('span', { text: name(id) }), el('span', { class: 'dot' }))), 'Csak te vagy itt.');
+  // ranglista: dobogó + a többiek
+  const ranks = [...profiles.values()].sort((a, b) => b.rating - a.rating || a.username.localeCompare(b.username));
+  $('podium').replaceChildren(...[1, 0, 2].map(i => !ranks[i] ? el('div') : el('div', { class: 'pod p' + (i + 1) },
+    avatar(ranks[i].id), el('div', { class: 'nm', text: ranks[i].username }), el('div', { class: 'pp', text: ranks[i].rating + ' pont' }), el('div', { class: 'blk', text: i + 1 }))));
+  const rest = ranks.slice(3);
+  $('rankCard').hidden = !rest.length;
+  $('rankList').replaceChildren(...rest.map((p, i) => el('div', { class: 'item' + (p.id === me.id ? ' me' : '') },
+    el('span', { class: 'pos', text: i + 4 }), avatar(p.id, true), el('div', { class: 'grow' }, el('div', { class: 't', text: p.username }), el('div', { class: 'sub', text: p.wins + ' gy · ' + p.losses + ' v' })),
+    el('span', { class: 'pts', text: p.rating }))));
+  // profil
+  $('profName').textContent = me.username;
+  $('pAv').replaceWith(Object.assign(avatar(me.id), { id: 'pAv' }));
+  $('pRank').textContent = '#' + (ranks.findIndex(p => p.id === me.id) + 1) + ' a ranglistán · ' + winRate() + '% győzelem';
+  $('pRating').textContent = me.rating; $('pWins').textContent = me.wins; $('pLosses').textContent = me.losses; $('pGames').textContent = me.games;
+  $('pWr').style.width = winRate() + '%';
+  const hist = all.filter(g => g.status === 'finished' && myColor(g)).sort((a, b) => (b.finished_at || '').localeCompare(a.finished_at || '')).slice(0, 30);
+  fill($('history'), hist.map(g => {
+    const c = myColor(g), opp = c === 1 ? g.o_player : g.x_player, won = g.winner === me.id;
+    const ch = c === 1 ? g.x_rating_change : g.o_rating_change;
+    return el('div', { class: 'item', 'data-k': 'h' + g.id }, avatar(opp),
+      el('div', { class: 'grow' }, el('div', { class: 't', text: (won ? 'Győzelem' : 'Vereség') + ' · ' + name(opp) }),
+        el('div', { class: 'sub', text: ({ five: 'öt egy sorban', resign: 'feladás', timeout: 'idő lejárt' }[g.result] || '') + ' · ' + g.moves.length + ' lépés' })),
+      ch != null ? el('span', { class: ch >= 0 ? 'plus' : 'minus', text: (ch >= 0 ? '+' : '') + ch }) : null,
+      el('button', { text: 'Megnéz', onclick: () => openGame(g.id) }));
+  }), 'Még nem játszottál.');
+}
+
+// ================= játék =================
+const cv = $('board'), ctx = cv.getContext('2d');
+const C = { bg: '#121218', dot: '#2c2c38', x: '#ff4d2e', xd: '#9a2410', o: '#4a76ff', od: '#2140a8', acid: '#d7ff3a', ink: '#0e0e12', cream: '#f2ead8' };
+let cam = { x: 0, y: 0, cs: 38 }, sel = null, pending = null;
+let seenG = { id: null }, born = [], lastBorn = -1e9, winT = -1e9, parts = [], conf = [], raf = 0, rainAt = 0;
+
+async function openGame(id, intro) {
+  current = id; sel = null; pending = null; seenG = { id: null };
+  const g = cur();
+  const mid = () => { swap('game'); center(true); renderGame(); };
+  rainAt = performance.now() + (intro ? 1300 : 350);
+  if (intro && g) await vsIntro(g, () => { rainAt = performance.now() + 380; mid(); });
+  else if (curScreen !== 'game') await wipe(mid);
+  else mid();
+}
+$('bBack').onclick = $('bResBack').onclick = () => { current = null; show('lobby', 'wipe'); };
+function tweenCam(x, y) { if (G) G.to(cam, { x, y, duration: .6, ease: 'power3.out', onUpdate: draw }); else { cam.x = x; cam.y = y; draw(); } }
+function center(instant) {
+  const g = cur();
+  let tx = 0, ty = 0;
+  if (g && g.moves.length) {
+    const xs = g.moves.map(m => m[0]), ys = g.moves.map(m => m[1]);
+    tx = (Math.min(...xs) + Math.max(...xs)) / 2; ty = (Math.min(...ys) + Math.max(...ys)) / 2;
+  }
+  if (instant) { cam.x = tx; cam.y = ty; draw(); } else tweenCam(tx, ty);
+}
+function ensureVisible(x, y) {   // ha az új lépés kilóg, a kamera odaúszik
+  const hx = cv.clientWidth / 2 / cam.cs - 1.5, hy = cv.clientHeight / 2 / cam.cs - 1.5;
+  const tx = Math.min(Math.max(cam.x, x - hx), x + hx), ty = Math.min(Math.max(cam.y, y - hy), y + hy);
+  if (tx !== cam.x || ty !== cam.y) tweenCam(tx, ty);
+}
+$('bCenter').onclick = () => center(false);
+$('bResign').onclick = async () => {
+  const g = cur(); if (!g || !confirm('Biztosan feladod?')) return;
+  if (g.id === BOT) { botGen++; Object.assign(g, { status: 'finished', winner: BOT, result: 'resign' }); renderGame(); return; }
+  if (await rpc('resign', { gid: g.id })) refreshGame(g.id);
+};
+$('bClaim').onclick = async () => { const g = cur(); if (g && await rpc('claim_timeout', { gid: g.id })) refreshGame(g.id); };
+
+function sparks(x, y, color) {
+  if (RM) return;
+  for (let i = 0; i < 12; i++) { const a = Math.random() * Math.PI * 2, v = .05 + Math.random() * .08; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color }); }
+}
+function confetti() {
+  if (RM) return;
+  const w = cv.clientWidth;
+  for (let i = 0; i < 110; i++) conf.push({ x: Math.random() * w, y: -20 - Math.random() * 260, vx: (Math.random() - .5) * 2.4, vy: 2 + Math.random() * 3, r: Math.random() * 6, vr: (Math.random() - .5) * .25, s: 7 + Math.random() * 7, k: i % 4 });
+}
+function fillResult(g, anim) {
+  const mc = myColor(g), won = g.winner === me.id;
+  letters($('resTitle'), mc ? (won ? 'Győzelem!' : 'Vereség') : name(g.winner) + ' nyert');
+  $('result').className = mc && won ? 'win' : '';
+  $('resSub').textContent = { five: 'öt egy sorban', resign: 'feladás', timeout: 'lejárt az idő' }[g.result] || '';
+  const ch = mc === 1 ? g.x_rating_change : mc === 2 ? g.o_rating_change : null;
+  $('resDelta').className = ch == null ? '' : ch >= 0 ? 'plus' : 'minus';
+  const fmt = v => (v >= 0 ? '+' : '') + v + ' pont';
+  $('resDelta').textContent = ch == null ? '' : fmt(ch);
+  $('bRematch').hidden = g.id !== BOT;
+  if (!anim || !G) return;
+  G.fromTo('#result', { yPercent: 140 }, { yPercent: 0, duration: .7, delay: .9, ease: 'back.out(1.4)' });
+  G.from('#resTitle span', { yPercent: 120, rotation: 20, opacity: 0, duration: .5, stagger: .04, delay: 1.15, ease: 'back.out(2.5)' });
+  if (ch != null) G.delayedCall(1.3, () => countUp($('resDelta'), ch, fmt));
+}
+function renderGame() {
+  const g = cur();
+  if (!g) return;
+  const tm = toMoveOf(g), mc = myColor(g), active = g.status === 'active', now = performance.now();
+  if (seenG.id !== g.id) {   // első megjelenítés: a jelek "beesnek" sorban
+    seenG = { id: g.id, len: g.moves.length, status: g.status };
+    const step = Math.min(30, 700 / Math.max(1, g.moves.length));
+    born = g.moves.map((_, k) => rainAt + k * step); lastBorn = born.length ? born[born.length - 1] : 0;
+    winT = rainAt + g.moves.length * step + 150;
+    if (g.status === 'finished') fillResult(g, true);
+  } else {
+    for (let k = seenG.len; k < g.moves.length; k++) {   // új lépés: becsapódás + szikrák
+      born[k] = lastBorn = now;
+      const [x, y] = g.moves[k];
+      sparks(x, y, k % 2 ? C.o : C.x); ensureVisible(x, y);
+      if (k % 2 + 1 === mc) buzz(12);
+    }
+    if (g.status === 'finished' && seenG.status !== 'finished') {
+      winT = now + 200;
+      if (g.win_line) setTimeout(() => shake('#boardWrap', 12), 600);
+      if (mc && g.winner === me.id) { setTimeout(confetti, 500); buzz([40, 50, 80]); }
+      fillResult(g, true);
+    }
+    seenG.len = g.moves.length; seenG.status = g.status;
+  }
+  for (const [id, pid, c] of [['plX', g.x_player, 1], ['plO', g.o_player, 2]]) {
+    const box = $(id);
+    box.querySelector('.nm').textContent = name(pid) + (pid === me.id ? ' (te)' : '');
+    box.querySelector('.rt').textContent = pid === BOT ? 'engine' : rating(pid) + (g.ranked ? ' · ranked' : '');
+    box.classList.toggle('active', active && tm === c);
+  }
+  $('bResign').hidden = !(active && mc);
+  const st = $('gStatus');
+  if (pending) st.innerHTML = '<b>Küldés…</b>';
+  else if (!active) st.textContent = 'Vége';
+  else if (!mc) st.textContent = 'Nézőként figyeled';
+  else if (tm === mc) st.innerHTML = sel ? '<b>Koppints újra</b> a lerakáshoz' : '<b>Te jössz</b> — koppints egy mezőre';
+  else st.textContent = g.id === BOT ? 'A gép gondolkodik…' : 'Az ellenfél gondolkodik…';
+  $('result').hidden = g.status !== 'finished';
+  tick(); kick();
+}
+function tick() {
+  const g = cur(), t = $('timer');
+  t.classList.remove('low');
+  for (const id of ['plX', 'plO']) $(id).querySelector('.bar').style.transform = 'scaleX(0)';
+  if (!g || g.status !== 'active') { t.textContent = ''; $('bClaim').hidden = true; return; }
+  if (!g.move_seconds) { t.textContent = '∞'; $('bClaim').hidden = true; return; }   // korlátlan idő
+  const rem = Math.max(0, deadlineOf(g) - Date.now()), s = Math.ceil(rem / 1000);
+  t.textContent = s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s);
+  t.classList.toggle('low', s <= 10);
+  $(toMoveOf(g) === 1 ? 'plX' : 'plO').querySelector('.bar').style.transform = `scaleX(${rem / (g.move_seconds * 1000)})`;
+  $('bClaim').hidden = !(rem <= 0 && myColor(g) && !isMyTurn(g));
+}
+setInterval(() => { if (current && !$('game').hidden) tick(); }, 250);
+
+async function play(x, y) {
+  const g = cur();
+  sel = null;
+  if (g.id === BOT) { botApply(x, y); botTurn(); return; }
+  pending = [x, y]; renderGame();
+  const ok = await rpc('play_move', { gid: g.id, px: x, py: y });
+  if (ok) await refreshGame(g.id);
+  pending = null; renderGame();
+}
+function tap(x, y) {
+  const g = cur();
+  if (!g || !isMyTurn(g) || pending) return;
+  if (g.moves.some(m => m[0] === x && m[1] === y)) { shake('#boardWrap', 4); return; }
+  if (sel && sel[0] === x && sel[1] === y) play(x, y);
+  else { sel = [x, y]; buzz(6); renderGame(); }
+}
+
+// ---- rajzolás: csak akkor fut folyamatosan, ha van mit animálni ----
+const clamp = t => Math.max(0, Math.min(1, t));
+const backOut = t => { const c = 2.2, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
+const cubicOut = t => 1 - Math.pow(1 - t, 3);
+function kick() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); if (animating()) kick(); }); }
+const animating = () => !$('game').hidden && !RM && (performance.now() < Math.max(lastBorn, winT) + 1800 || parts.length || conf.length || sel || pending);
+function winCells(wl) {
+  if (!wl) return [];
+  const [ax, ay, bx, by] = wl, dx = Math.sign(bx - ax), dy = Math.sign(by - ay), n = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+  return Array.from({ length: n + 1 }, (_, i) => [ax + i * dx, ay + i * dy]);
+}
+function drawMark(cx, cy, c, s, a) {   // vastag jel, alatta sötétebb "árnyék" réteg (matrica-hatás)
+  const cs = cam.cs, r = cs * .27 * s, off = cs * .055;
+  ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.lineWidth = cs * .15 * Math.min(1, s);
+  for (const [dy, col] of [[off, c === 1 ? C.xd : C.od], [0, c === 1 ? C.x : C.o]]) {
+    ctx.strokeStyle = col; ctx.beginPath();
+    if (c === 1) { ctx.moveTo(cx - r, cy - r + dy); ctx.lineTo(cx + r, cy + r + dy); ctx.moveTo(cx + r, cy - r + dy); ctx.lineTo(cx - r, cy + r + dy); }
+    else { ctx.moveTo(cx + r * 1.08, cy + dy); ctx.arc(cx, cy + dy, r * 1.08, 0, Math.PI * 2); }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function draw() {
+  if ($('game').hidden) return;
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight, now = performance.now();
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
+  const g = cur(); if (!g) return;
+  const cs = cam.cs, sx = x => (x - cam.x) * cs + w / 2, sy = y => (y - cam.y) * cs + h / 2;
+  const x0 = Math.floor(cam.x - w / 2 / cs) - 1, x1 = Math.ceil(cam.x + w / 2 / cs) + 1;
+  const y0 = Math.floor(cam.y - h / 2 / cs) - 1, y1 = Math.ceil(cam.y + h / 2 / cs) + 1;
+  const vis = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  // pontrács a mezők sarkain
+  ctx.fillStyle = C.dot; const ds = Math.max(1.5, cs * .07);
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) ctx.fillRect(sx(x + .5) - ds / 2, sy(y + .5) - ds / 2, ds, ds);
+  // nyerő ötös: sorban felpattanó csempék
+  const wc = winCells(g.win_line);
+  ctx.fillStyle = C.acid;
+  wc.forEach(([x, y], i) => {
+    const t = clamp((now - winT - i * 80) / 340); if (t <= 0 || !vis(x, y)) return;
+    const s = backOut(t) * cs * .9; ctx.beginPath(); ctx.roundRect(sx(x) - s / 2, sy(y) - s / 2, s, s, s * .24); ctx.fill();
+  });
+  const mv = g.moves;
+  if (mv.length && g.status === 'active') {   // utolsó lépés jelölése
+    const [lx, ly] = mv[mv.length - 1];
+    ctx.fillStyle = C.acid; ctx.beginPath(); ctx.roundRect(sx(lx) - cs * .15, sy(ly) + cs * .38, cs * .3, cs * .06, cs * .03); ctx.fill();
+  }
+  mv.forEach(([x, y], k) => {
+    if (!vis(x, y)) return;
+    const t = clamp((now - (born[k] ?? 0)) / 420); if (t <= 0) return;
+    const c = k % 2 ? 2 : 1;
+    drawMark(sx(x), sy(y), c, backOut(t), 1);
+    if (t < 1) {   // lökéshullám-gyűrű
+      const e = cubicOut(t); ctx.globalAlpha = (1 - e) * .6; ctx.strokeStyle = c === 1 ? C.x : C.o; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sx(x), sy(y), cs * (.3 + .6 * e), 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  });
+  const ghost = pending || sel;
+  if (ghost && g.status === 'active') {
+    const p = 1 + .05 * Math.sin(now / 150), s = cs * .9 * p;
+    ctx.strokeStyle = C.acid; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(sx(ghost[0]) - s / 2, sy(ghost[1]) - s / 2, s, s, s * .24); ctx.stroke();
+    drawMark(sx(ghost[0]), sy(ghost[1]), toMoveOf(g), pending ? 1 : .9, pending ? .8 : .45);
+  }
+  if (wc.length) {   // áthúzás a csempék után
+    const t = clamp((now - winT - wc.length * 80 - 200) / 380);
+    if (t > 0) {
+      const [ax, ay] = wc[0], [bx, by] = wc[wc.length - 1], dx = Math.sign(bx - ax) * .4, dy = Math.sign(by - ay) * .4, e = cubicOut(t);
+      const X0 = sx(ax - dx), Y0 = sy(ay - dy), X1 = sx(bx + dx), Y1 = sy(by + dy);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = cs * .13; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X0 + (X1 - X0) * e, Y0 + (Y1 - Y0) * e); ctx.stroke();
+    }
+  }
+  // szikrák (tábla-koordinátában)
+  for (const q of parts) {
+    q.x += q.vx; q.y += q.vy; q.vx *= .9; q.vy *= .9; q.life -= .05;
+    const s = cs * .09 * q.life; ctx.fillStyle = q.color; ctx.fillRect(sx(q.x) - s / 2, sy(q.y) - s / 2, s, s);
+  }
+  parts = parts.filter(q => q.life > 0);
+  // konfetti (képernyő-koordinátában), kis X és O formák
+  for (const q of conf) {
+    q.x += q.vx; q.y += q.vy; q.vy += .06; q.r += q.vr;
+    ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r);
+    const s = q.s / 2; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    if (q.k === 2) { ctx.fillStyle = C.acid; ctx.fillRect(-s * .7, -s * .7, s * 1.4, s * 1.4); }
+    else if (q.k === 1) { ctx.strokeStyle = C.o; ctx.beginPath(); ctx.arc(0, 0, s * .8, 0, Math.PI * 2); ctx.stroke(); }
+    else { ctx.strokeStyle = q.k ? C.cream : C.x; ctx.beginPath(); ctx.moveTo(-s, -s); ctx.lineTo(s, s); ctx.moveTo(s, -s); ctx.lineTo(-s, s); ctx.stroke(); }
+    ctx.restore();
+  }
+  conf = conf.filter(q => q.y < h + 30);
+}
+
+// ---- érintés: koppintás = kijelölés/lerakás, húzás = mozgatás (lendülettel), két ujj / görgő = nagyítás ----
+const ptrs = new Map();
+let drag = null, pinch = null, vel = null;
+const rel = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+function zoomAt(px, py, f) {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  const wx = cam.x + (px - w / 2) / cam.cs, wy = cam.y + (py - h / 2) / cam.cs;
+  cam.cs = Math.min(110, Math.max(12, cam.cs * f));
+  cam.x = wx - (px - w / 2) / cam.cs; cam.y = wy - (py - h / 2) / cam.cs;
+}
+function glide() {
+  if (!vel) return;
+  cam.x += vel.x; cam.y += vel.y; vel.x *= .92; vel.y *= .92; draw();
+  if (Math.hypot(vel.x, vel.y) > .003) requestAnimationFrame(glide); else vel = null;
+}
+const pinchInfo = () => { const [a, b] = [...ptrs.values()]; return { mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, rel(e)); vel = null;
+  if (G) G.killTweensOf(cam);
+  if (ptrs.size === 1) { const p = rel(e); drag = { x: p.x, y: p.y, cx: cam.x, cy: cam.y, moved: false, t: performance.now(), vx: 0, vy: 0 }; }
+  else if (ptrs.size === 2) { pinch = pinchInfo(); if (drag) drag.moved = true; }
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, rel(e));
+  if (ptrs.size === 2 && pinch) {
+    const n = pinchInfo(); zoomAt(pinch.mx, pinch.my, n.d / pinch.d);
+    cam.x -= (n.mx - pinch.mx) / cam.cs; cam.y -= (n.my - pinch.my) / cam.cs; pinch = n; draw();
+  } else if (ptrs.size === 1 && drag) {
+    const p = rel(e);
+    if (!drag.moved && Math.hypot(p.x - drag.x, p.y - drag.y) > 10) drag.moved = true;
+    if (drag.moved) {
+      const nx = drag.cx - (p.x - drag.x) / cam.cs, ny = drag.cy - (p.y - drag.y) / cam.cs, t = performance.now(), dt = Math.max(1, t - drag.t);
+      drag.vx = (nx - cam.x) * 16 / dt; drag.vy = (ny - cam.y) * 16 / dt; drag.t = t;
+      cam.x = nx; cam.y = ny; draw();
+    }
+  }
+});
+function up(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  const p = rel(e); ptrs.delete(e.pointerId);
+  if (ptrs.size === 1) { const q = [...ptrs.values()][0]; drag = { x: q.x, y: q.y, cx: cam.x, cy: cam.y, moved: true, t: performance.now(), vx: 0, vy: 0 }; pinch = null; return; }
+  if (ptrs.size === 0) {
+    if (drag && !drag.moved && e.type === 'pointerup') {
+      const w = cv.clientWidth, h = cv.clientHeight;
+      tap(Math.round((p.x - w / 2) / cam.cs + cam.x), Math.round((p.y - h / 2) / cam.cs + cam.y));
+    } else if (drag && drag.moved && !pinch && !RM && performance.now() - drag.t < 80) { vel = { x: drag.vx, y: drag.vy }; glide(); }
+    drag = pinch = null;
+  }
+}
+cv.addEventListener('pointerup', up);
+cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); const p = rel(e); zoomAt(p.x, p.y, Math.exp(-e.deltaY * .0015)); draw(); }, { passive: false });
+
+// ================= indítás =================
+if (!configured) show('setup');
+else {
+  const { data } = await sb.auth.getSession();
+  if (data.session) await afterLogin(false); else { show('auth'); setAuthMode('login'); }
+}
+</script>
+</body>
+</html>
