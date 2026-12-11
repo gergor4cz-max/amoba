@@ -672,8 +672,7 @@ function subscribe() {
     online = new Set(Object.keys(st));
     watch = new Map();
     for (const [uid, metas] of Object.entries(st)) {
-      const b = uid !== me.id && metas.map(m => m.bot).find(Boolean);
-      if (b) watch.set(b.id, b);
+      for (const b of metas.map(m => m.bot)) if (b && b.id !== 'bot:' + TAB) watch.set(b.id, b);   // a saját fiók másik eszközének meccse is látszik
     }
     if (current?.startsWith('bot:') && !watch.has(current) && old.has(current)) { watch.set(current, old.get(current)); toast('A játékos kilépett'); }
     render();
@@ -685,7 +684,7 @@ function subscribe() {
 document.addEventListener('visibilitychange', async () => { if (!document.hidden && me) { await loadAll(); render(); } });
 
 const toMoveOf = g => g.moves.length % 2 === 0 ? 1 : 2;
-const myColor = g => g.x_player === me.id ? 1 : g.o_player === me.id ? 2 : 0;
+const myColor = g => g.id?.startsWith('bot:') ? 0 : g.x_player === me.id ? 1 : g.o_player === me.id ? 2 : 0;   // nézett gép-meccsben mindig néző vagyok
 const isMyTurn = g => g.status === 'active' && myColor(g) === toMoveOf(g);
 const deadlineOf = g => Date.parse(g.turn_started) + g.move_seconds * 1000;
 
@@ -704,9 +703,10 @@ async function refreshGame(id) {
 function trackBot() {
   if (!presCh || !me) return;
   const g = botGame;
-  presCh.track({ at: Date.now(), bot: g && { id: 'bot:' + me.id, ranked: false, move_seconds: 0, status: g.status, x_player: g.x_player, o_player: g.o_player, moves: g.moves, winner: g.winner, win_line: g.win_line, result: g.result } });
+  presCh.track({ at: Date.now(), bot: g && { id: 'bot:' + TAB, ranked: false, move_seconds: 0, status: g.status, x_player: g.x_player, o_player: g.o_player, moves: g.moves, winner: g.winner, win_line: g.win_line, result: g.result } });
 }
 let botGen = 0;
+const TAB = Math.random().toString(36).slice(2, 10);   // ez a böngészőlap (egy fióknak több eszköze lehet)
 function mkCall() {   // saját engine-szál (Web Worker), kérés-válasz párosítással
   let bw = null, brid = 0;
   const bq = new Map();
