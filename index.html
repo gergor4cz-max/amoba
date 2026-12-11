@@ -206,6 +206,12 @@ h1.huge span{display:inline-block}
 .shp.s7{width:140px;height:140px;right:-30px;top:92%;--k:.9;opacity:.2;--d:19s}
 .screen{z-index:1}
 #game{background:var(--bg)}
+#evalBar{position:relative;height:22px;margin:0 8px 8px;border-radius:11px;overflow:hidden;background:var(--o)}
+#evalBar .ex{position:absolute;inset:0 auto 0 0;width:50%;background:var(--x);transition:width .9s var(--ease)}
+#evalBar::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:2px;margin-left:-1px;background:var(--ink);opacity:.3}
+#evalBar .el{position:absolute;top:0;bottom:0;z-index:1;display:flex;align-items:center;padding:0 10px;font:800 11px/1 var(--disp);color:var(--cream);transition:opacity .3s}
+#evalBar .lx{left:0}#evalBar .lo{right:0}
+#evalBar.busy .el{opacity:.55}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -255,6 +261,7 @@ h1.huge span{display:inline-block}
   <header class="top">
     <div class="wordmark"><svg><use href="#logo"/></svg>AMŐBA</div>
     <button class="meBtn" id="meTag" aria-label="Profil"></button>
+    <button class="iconBtn sndBtn" aria-label="Hang be/ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     <button class="iconBtn" id="bLogout" aria-label="Kilépés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
   </header>
   <div class="scroll" id="lobScroll"><div class="wrap">
@@ -278,6 +285,7 @@ h1.huge span{display:inline-block}
         <h2>Gép<br>ellen</h2>
         <div class="seg" id="botSeg"><i class="pill"></i><button data-v="1">Könnyű</button><button data-v="2" class="on">Közepes</button><button data-v="3">Nehéz</button></div>
         <div class="seg" id="sideSeg"><i class="pill"></i><button data-v="1" class="on">Én kezdek</button><button data-v="2">Gép kezd</button><button data-v="r">Véletlen</button></div>
+        <div class="seg" id="evalSeg"><i class="pill"></i><button data-v="0">Sáv nélkül</button><button data-v="1">Értékelő sáv</button></div>
         <div class="row"><button class="cta ink" id="bBot">Kihívom <span class="arr">→</span></button><button class="cta" id="bBotCont" hidden style="flex:.6">Folyt.</button></div>
       </div>
       <div class="card"><h3>Játékaid</h3><div class="list" id="myGames"></div></div>
@@ -314,6 +322,7 @@ h1.huge span{display:inline-block}
     <div id="timer"></div>
     <div class="plate o" id="plO"><span class="sym">O</span><div class="pi"><span class="nm"></span><span class="rt"></span></div><i class="bar"></i></div>
   </div>
+  <div id="evalBar" hidden><i class="ex"></i><span class="el lx"></span><span class="el lo"></span></div>
   <div id="boardWrap">
     <canvas id="board"></canvas>
     <div id="result" hidden>
@@ -325,6 +334,7 @@ h1.huge span{display:inline-block}
     <span id="gStatus"></span>
     <button class="iconBtn" id="bCenter" aria-label="Középre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button id="bClaim" class="cta sm" hidden>Győzelem (idő)</button>
+    <button class="iconBtn sndBtn" aria-label="Hang be/ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     <button class="iconBtn danger" id="bResign" aria-label="Feladom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button>
   </div>
 </div>
@@ -368,11 +378,12 @@ const sb = configured ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 const BOT = 'bot';
 const LV = { 1: { name: 'könnyű', t: 300, d: 2, pick: 4 }, 2: { name: 'közepes', t: 900, d: 5, pick: 1 }, 3: { name: 'nehéz', t: 2500, d: 40, pick: 1 } };
-let me = null, current = null, online = new Set(), channels = [], botGame = null;
+let me = null, current = null, online = new Set(), channels = [], botGame = null, presCh = null, watch = new Map();
 const profiles = new Map(), games = new Map();
-const name = id => id === BOT ? 'Gép (' + LV[botGame?.lv || 2].name + ')' : profiles.get(id)?.username || '…';
+const isBot = id => /^bot\d$/.test(id || '');   // a gép mint játékos: 'bot1'..'bot3' (szint szerint)
+const name = id => isBot(id) ? 'Gép (' + LV[id[3]].name + ')' : profiles.get(id)?.username || '…';
 const rating = id => profiles.get(id)?.rating ?? '';
-const cur = () => current === BOT ? botGame : games.get(current);
+const cur = () => current === BOT ? botGame : current?.startsWith('bot:') ? watch.get(current) : games.get(current);
 const timeLabel = g => g.move_seconds ? g.move_seconds + ' mp / lépés' : 'korlátlan idő';
 
 // ================= effekt-segédek =================
@@ -380,7 +391,7 @@ const AV = [['#ff4d2e', '#0e0e12'], ['#4a76ff', '#0e0e12'], ['#d7ff3a', '#0e0e12
 function avatar(id, small) {
   const n = name(id);
   let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const [bg, fg] = id === BOT ? ['#0e0e12', '#d7ff3a'] : AV[h % AV.length];
+  const [bg, fg] = isBot(id) ? ['#0e0e12', '#d7ff3a'] : AV[h % AV.length];
   return el('span', { class: 'av' + (small ? ' sm' : ''), text: n[0] || '?', style: `background:${bg};color:${fg}` });
 }
 function placeSeg(seg) {
@@ -421,6 +432,68 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add
 const errText = e => (e && (e.message || e.error_description)) || String(e);
 const buzz = p => navigator.vibrate && navigator.vibrate(p);
 
+// ================= hangok: WebAudio-val generálva (nincs hangfájl), lágy visszhanggal =================
+let AC = null, master = null, verb = null, noiseBuf = null, soundOn = true;
+try { soundOn = localStorage.getItem('amoba-sound') !== '0'; } catch {}
+function audio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return AC; }
+  const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
+  AC = new Ctx();
+  master = AC.createGain(); master.gain.value = .55;
+  master.connect(AC.createDynamicsCompressor()).connect(AC.destination);
+  const len = AC.sampleRate * 1.4, ir = AC.createBuffer(2, len, AC.sampleRate);   // generált "szoba" visszhang
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  verb = AC.createConvolver(); verb.buffer = ir;
+  const wet = AC.createGain(); wet.gain.value = .22; verb.connect(wet).connect(master);
+  noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+  const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  return AC;
+}
+const T = () => AC.currentTime + .005;
+function out(g, rev) { g.connect(master); if (rev) { const r = AC.createGain(); r.gain.value = rev; g.connect(r).connect(verb); } }
+function tone(f, t, { type = 'sine', dur = .25, vol = .3, to = 0, attack = .005, rev = .4 } = {}) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); out(g, rev); o.start(t); o.stop(t + dur + .05);
+}
+function noise(t, { dur = .05, vol = .2, type = 'bandpass', f = 3000, to = 0, q = 1, attack = .002, rev = .3 } = {}) {
+  const src = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  src.buffer = noiseBuf; fl.type = type; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(fl).connect(g); out(g, rev); src.start(t, Math.random() * .5); src.stop(t + dur + .05);
+}
+const SFX = {
+  press() { noise(T(), { dur: .035, vol: .13, f: 2400, q: 1.2, rev: .12 }); },                       // gomb: halk kattanás
+  tick() { noise(T(), { dur: .025, vol: .11, f: 5200, q: 2, rev: .08 }); },                          // kijelölés
+  place(c, mine) {                                                                                     // kő a fán: puha koppanás
+    const t = T(), v = mine ? 1 : .7, f = c === 1 ? 310 : 245;
+    tone(f, t, { to: f * .55, dur: .2, vol: .42 * v, rev: .35 });
+    noise(t, { dur: .03, vol: .16 * v, f: 1700, q: .8, rev: .2 });
+  },
+  nope() { tone(170, T(), { to: 130, dur: .16, vol: .16, type: 'triangle', rev: .15 }); },
+  whoosh(d = .5) { noise(T(), { dur: d, vol: .2, f: 350, to: 3200, q: .7, attack: d * .55, rev: .45 }); },
+  slam() { const t = T(); tone(115, t, { to: 42, dur: .5, vol: .65, rev: .6 }); noise(t, { dur: .14, vol: .28, type: 'lowpass', f: 900, rev: .5 }); },
+  win() { const t = T(); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * .09, { type: 'triangle', dur: 1.2, vol: .15, attack: .01, rev: .9 })); },
+  lose() { const t = T(); [392, 311.13].forEach((f, i) => tone(f, t + i * .2, { type: 'triangle', dur: .9, vol: .14, rev: .8 })); },
+  chime() { const t = T(); [659.25, 987.77].forEach((f, i) => tone(f, t + i * .1, { dur: .8, vol: .13, rev: .8 })); },
+  clock() { noise(T(), { dur: .02, vol: .09, f: 6200, q: 3, rev: .05 }); },
+};
+function sfx(name, ...a) { if (!soundOn || RM || !audio() || AC.state !== 'running') return; try { SFX[name](...a); } catch {} }
+// a böngésző csak felhasználói érintés után enged hangot: az első érintésnél indul
+document.addEventListener('pointerdown', () => { if (soundOn) audio(); }, { capture: true });
+document.addEventListener('click', e => { if (e.target.closest('button')) sfx('press'); }, { capture: true });
+const SPK_ON = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9v6h4l5 4V5L8 9H4z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/></svg>";
+const SPK_OFF = SPK_ON.replace(/<path d="M16[^>]*>/, '<path d="M17 9l5 6M22 9l-5 6"/>');
+function setSound(on) {
+  soundOn = on;
+  try { localStorage.setItem('amoba-sound', on ? '1' : '0'); } catch {}
+  document.querySelectorAll('.sndBtn').forEach(b => { b.innerHTML = on ? SPK_ON : SPK_OFF; b.style.color = on ? '' : 'var(--muted)'; });
+}
+document.querySelectorAll('.sndBtn').forEach(b => b.onclick = () => { setSound(!soundOn); if (soundOn) { audio(); setTimeout(() => sfx('chime'), 60); } });
+setSound(soundOn);
+
 // ================= képernyők és átmenetek =================
 let curScreen = null;
 function swap(s) {
@@ -438,7 +511,7 @@ function swap(s) {
 // kitöltő "függöny" a képernyőváltáshoz
 async function wipe(mid) {
   if (!G) { mid(); return; }
-  const w = $('wipe'); w.hidden = false;
+  const w = $('wipe'); w.hidden = false; sfx('whoosh', .4);
   await G.fromTo(w, { clipPath: 'polygon(0 0,0 0,-20% 100%,0 100%)' }, { clipPath: 'polygon(0 0,120% 0,100% 100%,0 100%)', duration: .3, ease: 'power3.in' });
   mid();
   await G.fromTo(w, { clipPath: 'polygon(0 0,120% 0,100% 100%,0 100%)' }, { clipPath: 'polygon(120% 0,120% 0,100% 100%,100% 100%)', duration: .34, ease: 'power3.out' });
@@ -456,8 +529,8 @@ if (!RM) document.addEventListener('pointermove', e => {
 
 // VS intró meccs előtt: két fél becsúszik, "VS" becsapódik, aztán szétnyílik a táblára
 function vsIntro(g, mid) {
-  $('vsNX').textContent = name(g.x_player); $('vsRX').textContent = g.x_player === BOT ? 'engine' : rating(g.x_player) + ' pont';
-  $('vsNO').textContent = name(g.o_player); $('vsRO').textContent = g.o_player === BOT ? 'engine' : rating(g.o_player) + ' pont';
+  $('vsNX').textContent = name(g.x_player); $('vsRX').textContent = isBot(g.x_player) ? 'engine' : rating(g.x_player) + ' pont';
+  $('vsNO').textContent = name(g.o_player); $('vsRO').textContent = isBot(g.o_player) ? 'engine' : rating(g.o_player) + ' pont';
   $('vsInfo').textContent = g.id === BOT ? 'Gép ellen · ' + LV[g.lv].name : (g.ranked ? 'Ranked' : 'Barátságos') + ' · ' + timeLabel(g);
   const v = $('vs'); v.hidden = false;
   if (!G) return new Promise(res => setTimeout(() => { mid(); v.hidden = true; res(); }, 900));
@@ -466,14 +539,16 @@ function vsIntro(g, mid) {
     G.timeline({ onComplete: () => { v.hidden = true; res(); } })
       .set('.vsX, .vsO', { yPercent: 0 })
       .set('.vsMid, .vsInfo', { clearProps: 'all' })
+      .add(() => sfx('whoosh', .5))
       .fromTo('.vsX', { xPercent: -105 }, { xPercent: 0, duration: .5, ease: 'power4.out' })
       .fromTo('.vsO', { xPercent: 105 }, { xPercent: 0, duration: .5, ease: 'power4.out' }, '<.06')
       .fromTo('.vsBig', { scale: 1.5 }, { scale: 1, duration: 1.2, ease: 'power2.out' }, '<')
       .fromTo('.vsTag, .vsName, .vsRt', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: .4, stagger: .05, ease: 'back.out(2)' }, '-=.9')
       .fromTo('.vsMid', { scale: 5, rotation: -40, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: .3, ease: 'expo.in' }, '-=.35')
-      .add(() => shake('#vs', 16))
+      .add(() => { shake('#vs', 16); sfx('slam'); })
       .fromTo('.vsInfo', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .3 })
       .add(mid, '+=.75')
+      .add(() => sfx('whoosh', .45))
       .to('.vsX', { yPercent: -105, duration: .5, ease: 'power3.in' })
       .to('.vsO', { yPercent: 105, duration: .5, ease: 'power3.in' }, '<')
       .to('.vsMid, .vsInfo', { scale: 0, opacity: 0, duration: .3, ease: 'back.in(2)' }, '<');
@@ -591,8 +666,19 @@ function subscribe() {
     })
     .subscribe();
   const pres = sb.channel('online', { config: { presence: { key: me.id } } });
-  pres.on('presence', { event: 'sync' }, () => { online = new Set(Object.keys(pres.presenceState())); render(); })
-    .subscribe(s => { if (s === 'SUBSCRIBED') pres.track({ at: Date.now() }); });
+  // presence: ki van online + mások gép elleni meccse (nézőknek)
+  pres.on('presence', { event: 'sync' }, () => {
+    const st = pres.presenceState(), old = watch;
+    online = new Set(Object.keys(st));
+    watch = new Map();
+    for (const [uid, metas] of Object.entries(st)) {
+      const b = uid !== me.id && metas.map(m => m.bot).find(Boolean);
+      if (b) watch.set(b.id, b);
+    }
+    if (current?.startsWith('bot:') && !watch.has(current) && old.has(current)) { watch.set(current, old.get(current)); toast('A játékos kilépett'); }
+    render();
+  }).subscribe(s => { if (s === 'SUBSCRIBED') trackBot(); });
+  presCh = pres;
   channels = [db, pres];
 }
 // telefon alvás / háttér után a kimaradt változások pótlása
@@ -614,16 +700,26 @@ async function refreshGame(id) {
 }
 
 // ================= gép ellen (helyi játszma, nem kerül a szerverre, nem ranked) =================
-let bw = null, brid = 0, botGen = 0;
-const bq = new Map();
-function botCall(msg) {
-  if (!bw) {
-    bw = new Worker('engine.js');
-    bw.onmessage = e => { const f = bq.get(e.data.rid); bq.delete(e.data.rid); if (f) f(e.data); };
-    bw.onerror = e => { toast('Engine hiba: ' + e.message); for (const f of bq.values()) f({ final: true, timeout: true }); bq.clear(); };
-  }
-  return new Promise(res => { msg.rid = ++brid; bq.set(msg.rid, res); bw.postMessage(msg); });
+// a saját gép elleni meccs állapota presence-en megy ki, így mások "Néz"-hetik (nem kerül adatbázisba)
+function trackBot() {
+  if (!presCh || !me) return;
+  const g = botGame;
+  presCh.track({ at: Date.now(), bot: g && { id: 'bot:' + me.id, ranked: false, move_seconds: 0, status: g.status, x_player: g.x_player, o_player: g.o_player, moves: g.moves, winner: g.winner, win_line: g.win_line, result: g.result } });
 }
+let botGen = 0;
+function mkCall() {   // saját engine-szál (Web Worker), kérés-válasz párosítással
+  let bw = null, brid = 0;
+  const bq = new Map();
+  return msg => {
+    if (!bw) {
+      bw = new Worker('engine.js');
+      bw.onmessage = e => { const f = bq.get(e.data.rid); bq.delete(e.data.rid); if (f) f(e.data); };
+      bw.onerror = e => { toast('Engine hiba: ' + e.message); for (const f of bq.values()) f({ final: true, timeout: true }); bq.clear(); };
+    }
+    return new Promise(res => { msg.rid = ++brid; bq.set(msg.rid, res); bw.postMessage(msg); });
+  };
+}
+const botCall = mkCall(), evalCall = mkCall();
 async function botMove(moves, lv) {
   const L = LV[lv], t0 = Date.now(), end = t0 + L.t;
   const p = await botCall({ cmd: 'pre', moves, time: L.t, t0 });
@@ -653,6 +749,7 @@ function botApply(x, y) {
   g.moves = [...g.moves, [x, y]];
   const w = findWin(g.moves);
   if (w) Object.assign(g, { status: 'finished', win_line: w, result: 'five', winner: g.moves.length % 2 ? g.x_player : g.o_player });
+  trackBot(); requestEval();
   if (current === BOT) renderGame(); else render();
 }
 async function botTurn() {
@@ -668,9 +765,63 @@ async function startBot() {
   const s = segVal('sideSeg'), side = s === 'r' ? (Math.random() < 0.5 ? 1 : 2) : +s;
   botGen++;
   botGame = { id: BOT, ranked: false, move_seconds: 0, status: 'active', lv: +segVal('botSeg'), moves: [], winner: null, result: null, win_line: null,
-    x_player: side === 1 ? me.id : BOT, o_player: side === 1 ? BOT : me.id };
+    x_player: side === 1 ? me.id : 'bot' + segVal('botSeg'), o_player: side === 1 ? 'bot' + segVal('botSeg') : me.id };
+  trackBot(); showEval(0);
   await openGame(BOT, true); botTurn();
 }
+
+// ================= értékelő sáv (mint sakkban): külön engine-szál becsüli, ki áll jobban =================
+let evOn = false, evBusy = false, evWant = null;
+try { evOn = localStorage.getItem('amoba-eval') === '1'; } catch {}
+const MATE = 1e7 - 1000;   // e fölött kikényszerített nyerés (engine WIN-skála)
+async function evalPos(moves) {   // pontszám X szemszögéből, null = nincs adat
+  const t0 = Date.now(), sgn = moves.length % 2 ? -1 : 1;   // páros lépésszám: X jön
+  const p = await evalCall({ cmd: 'pre', moves, time: 700, t0 });
+  if (p.timeout || p.over) return null;
+  if (p.final) return sgn * p.score;
+  let best = null;
+  for (let d = 1; d <= 8; d++) {
+    const r = await evalCall({ cmd: 'search', moves, depth: d, roots: p.roots, deadline: t0 + 1100 });
+    if (r.timeout) break;
+    best = Math.max(...r.res.map(q => q[2]));
+    if (Math.abs(best) > MATE) break;
+  }
+  return best == null ? null : sgn * best;
+}
+function showEval(sc) {
+  const g = botGame, bar = $('evalBar'); if (!g) return;
+  let p, lx = '', lo = '';
+  if (g.status === 'finished') { p = g.winner === g.x_player ? 1 : 0; (p ? (lx = 'X nyert') : (lo = 'O nyert')); }
+  else if (sc == null) return;
+  else if (Math.abs(sc) > MATE) { p = sc > 0 ? 1 : 0; (p ? (lx = 'X nyerő') : (lo = 'O nyerő')); }
+  else {
+    p = Math.min(.95, Math.max(.05, 1 / (1 + Math.exp(-sc / 600))));   // shortcut: becsült arány, nem valódi nyerési esély
+    lx = Math.round(p * 100) + '%'; lo = (100 - Math.round(p * 100)) + '%';
+  }
+  bar.querySelector('.ex').style.width = p * 100 + '%';
+  bar.querySelector('.lx').textContent = lx; bar.querySelector('.lo').textContent = lo;
+}
+async function requestEval() {
+  const g = botGame;
+  if (!evOn || !g) return;
+  if (g.status === 'finished') { evWant = null; return showEval(); }
+  evWant = g.moves.slice();
+  if (evBusy) return;
+  evBusy = true; $('evalBar').classList.add('busy');
+  while (evWant) {
+    const m = evWant; evWant = null;
+    const sc = await evalPos(m);
+    if (!evWant && botGame === g && g.status === 'active' && g.moves.length === m.length) showEval(sc);
+  }
+  evBusy = false; $('evalBar').classList.remove('busy');
+}
+const evalVis = () => { $('evalBar').hidden = !(evOn && current === BOT); };
+for (const b of $('evalSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === (evOn ? '1' : '0'));
+segClick($('evalSeg'), v => {
+  evOn = v === '1';
+  try { localStorage.setItem('amoba-eval', v); } catch {}
+  if (evOn) requestEval();
+});
 segClick($('botSeg'), () => {}); segClick($('sideSeg'), () => {});
 $('bBot').onclick = startBot;
 $('bRematch').onclick = startBot;
@@ -711,7 +862,7 @@ $('meTag').onclick = () => goTab(2);
 const winRate = () => me.games ? Math.round(me.wins / me.games * 100) : 0;
 
 function gameLine(g, right, key) {
-  const tags = [g.ranked ? el('span', { class: 'tag ranked', text: 'ranked' }) : el('span', { class: 'tag', text: 'barátságos' })];
+  const tags = [g.ranked ? el('span', { class: 'tag ranked', text: 'ranked' }) : el('span', { class: 'tag', text: isBot(g.x_player) || isBot(g.o_player) ? 'gép ellen' : 'barátságos' })];
   if (isMyTurn(g)) tags.push(el('span', { class: 'tag turn', text: 'te jössz' }));
   const open = g.status === 'open';
   const title = el('div', { class: 't' }, el('span', { text: open ? name(g.creator) + ' · ' + rating(g.creator) : name(g.x_player) + ' vs ' + name(g.o_player) }), ...tags);
@@ -744,7 +895,7 @@ function renderLobby() {
   fill($('myGames'), mine.map(g => gameLine(g, el('button', { class: isMyTurn(g) ? 'go' : '', text: isMyTurn(g) ? 'Lépek' : 'Megnyit', onclick: () => openGame(g.id) }), 'm')), 'Nincs folyamatban lévő meccsed.');
   const open = all.filter(g => g.status === 'open' && g.creator !== me.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
   fill($('openGames'), open.map(g => gameLine(g, el('button', { class: 'go', text: 'Beszállok', onclick: async () => { if (await rpc('join_game', { gid: g.id })) { await refreshGame(g.id); openGame(g.id, true); } } }), 'o')), 'Senki nem írt ki meccset.');
-  const live = all.filter(g => g.status === 'active' && !myColor(g));
+  const live = [...all, ...watch.values()].filter(g => g.status === 'active' && !myColor(g));
   fill($('liveGames'), live.map(g => gameLine(g, el('button', { text: 'Néz', onclick: () => openGame(g.id) }), 'l')), 'Most senki nem játszik.');
   fill($('onlineList'), [...online].map(id => el('span', { class: 'chip', 'data-k': 'on' + id }, avatar(id, true), el('span', { text: name(id) }), el('span', { class: 'dot' }))), 'Csak te vagy itt.');
   // ranglista: dobogó + a többiek
@@ -781,7 +932,7 @@ let cam = { x: 0, y: 0, cs: 38 }, sel = null, pending = null;
 let seenG = { id: null }, born = [], lastBorn = -1e9, winT = -1e9, parts = [], conf = [], raf = 0, rainAt = 0;
 
 async function openGame(id, intro) {
-  current = id; sel = null; pending = null; seenG = { id: null };
+  current = id; sel = null; pending = null; seenG = { id: null }; evalVis();
   const g = cur();
   const mid = () => { swap('game'); center(true); renderGame(); };
   rainAt = performance.now() + (intro ? 1300 : 350);
@@ -808,7 +959,7 @@ function ensureVisible(x, y) {   // ha az új lépés kilóg, a kamera odaúszik
 $('bCenter').onclick = () => center(false);
 $('bResign').onclick = async () => {
   const g = cur(); if (!g || !confirm('Biztosan feladod?')) return;
-  if (g.id === BOT) { botGen++; Object.assign(g, { status: 'finished', winner: BOT, result: 'resign' }); renderGame(); return; }
+  if (g.id === BOT) { botGen++; Object.assign(g, { status: 'finished', winner: isBot(g.x_player) ? g.x_player : g.o_player, result: 'resign' }); trackBot(); requestEval(); renderGame(); return; }
   if (await rpc('resign', { gid: g.id })) refreshGame(g.id);
 };
 $('bClaim').onclick = async () => { const g = cur(); if (g && await rpc('claim_timeout', { gid: g.id })) refreshGame(g.id); };
@@ -841,7 +992,7 @@ function renderGame() {
   const g = cur();
   if (!g) return;
   const tm = toMoveOf(g), mc = myColor(g), active = g.status === 'active', now = performance.now();
-  if (seenG.id !== g.id) {   // első megjelenítés: a jelek "beesnek" sorban
+  if (seenG.id !== g.id || g.moves.length < seenG.len) {   // első megjelenítés (vagy a nézett játékos új meccset kezdett): a jelek "beesnek" sorban
     seenG = { id: g.id, len: g.moves.length, status: g.status };
     const step = Math.min(30, 700 / Math.max(1, g.moves.length));
     born = g.moves.map((_, k) => rainAt + k * step); lastBorn = born.length ? born[born.length - 1] : 0;
@@ -851,13 +1002,14 @@ function renderGame() {
     for (let k = seenG.len; k < g.moves.length; k++) {   // új lépés: becsapódás + szikrák
       born[k] = lastBorn = now;
       const [x, y] = g.moves[k];
-      sparks(x, y, k % 2 ? C.o : C.x); ensureVisible(x, y);
+      sparks(x, y, k % 2 ? C.o : C.x); ensureVisible(x, y); sfx('place', k % 2 + 1, k % 2 + 1 === mc);
       if (k % 2 + 1 === mc) buzz(12);
     }
     if (g.status === 'finished' && seenG.status !== 'finished') {
       winT = now + 200;
       if (g.win_line) setTimeout(() => shake('#boardWrap', 12), 600);
       if (mc && g.winner === me.id) { setTimeout(confetti, 500); buzz([40, 50, 80]); }
+      setTimeout(() => sfx(!mc ? 'chime' : g.winner === me.id ? 'win' : 'lose'), 450);
       fillResult(g, true);
     }
     seenG.len = g.moves.length; seenG.status = g.status;
@@ -865,7 +1017,7 @@ function renderGame() {
   for (const [id, pid, c] of [['plX', g.x_player, 1], ['plO', g.o_player, 2]]) {
     const box = $(id);
     box.querySelector('.nm').textContent = name(pid) + (pid === me.id ? ' (te)' : '');
-    box.querySelector('.rt').textContent = pid === BOT ? 'engine' : rating(pid) + (g.ranked ? ' · ranked' : '');
+    box.querySelector('.rt').textContent = isBot(pid) ? 'engine' : rating(pid) + (g.ranked ? ' · ranked' : '');
     box.classList.toggle('active', active && tm === c);
   }
   $('bResign').hidden = !(active && mc);
@@ -874,7 +1026,7 @@ function renderGame() {
   else if (!active) st.textContent = 'Vége';
   else if (!mc) st.textContent = 'Nézőként figyeled';
   else if (tm === mc) st.innerHTML = sel ? '<b>Koppints újra</b> a lerakáshoz' : '<b>Te jössz</b> — koppints egy mezőre';
-  else st.textContent = g.id === BOT ? 'A gép gondolkodik…' : 'Az ellenfél gondolkodik…';
+  else st.textContent = isBot(g.x_player) || isBot(g.o_player) ? 'A gép gondolkodik…' : 'Az ellenfél gondolkodik…';
   $('result').hidden = g.status !== 'finished';
   tick(); kick();
 }
@@ -887,9 +1039,12 @@ function tick() {
   const rem = Math.max(0, deadlineOf(g) - Date.now()), s = Math.ceil(rem / 1000);
   t.textContent = s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s);
   t.classList.toggle('low', s <= 10);
+  if (s <= 10 && s > 0 && s !== lastTickS && isMyTurn(g)) sfx('clock');
+  lastTickS = s;
   $(toMoveOf(g) === 1 ? 'plX' : 'plO').querySelector('.bar').style.transform = `scaleX(${rem / (g.move_seconds * 1000)})`;
   $('bClaim').hidden = !(rem <= 0 && myColor(g) && !isMyTurn(g));
 }
+let lastTickS = 0;
 setInterval(() => { if (current && !$('game').hidden) tick(); }, 250);
 
 async function play(x, y) {
@@ -904,9 +1059,9 @@ async function play(x, y) {
 function tap(x, y) {
   const g = cur();
   if (!g || !isMyTurn(g) || pending) return;
-  if (g.moves.some(m => m[0] === x && m[1] === y)) { shake('#boardWrap', 4); return; }
+  if (g.moves.some(m => m[0] === x && m[1] === y)) { shake('#boardWrap', 4); sfx('nope'); return; }
   if (sel && sel[0] === x && sel[1] === y) play(x, y);
-  else { sel = [x, y]; buzz(6); renderGame(); }
+  else { sel = [x, y]; buzz(6); sfx('tick'); renderGame(); }
 }
 
 // ---- rajzolás: csak akkor fut folyamatosan, ha van mit animálni ----
