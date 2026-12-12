@@ -1,4 +1,5 @@
 // Amőba engine (Web Worker). Másolat az engine.html <script id="engineSrc"> blokkjából — ha ott változik, ezt is frissíteni kell.
+// Eltérés: a végén a 'win' parancs (puzzle-ellenőrzés) csak itt van.
 // ===== Amőba engine (Web Worker) — szabad amőba: 5 vagy több egy sorban nyer =====
 // Állapot: minden 5 hosszú "ablak" X/O számlálója lépésenként frissül; ebből jön az értékelés,
 // a lépés-rendezés (CS), a négyes/hármas-készítő mezők (TC/TW) és a nyerő mezők (FW).
@@ -402,5 +403,18 @@ function searchRoots(moves, depth, roots, dl, alpha0) {
   return { res, nodes };
 }
 
-function handle(m) { return m.cmd === 'pre' ? pre(m.moves, m.time, m.t0) : searchRoots(m.moves, m.depth, m.roots, m.deadline, m.alpha); }
+// puzzle: van-e a lépésre következőnek kikényszerített nyerése (VCF, aztán VCT)? csomópont-limittel, hogy gyenge gépen is ugyanazt adja
+function winCheck(moves, vctMax = 6) {
+  setup(moves);
+  if (winner) return { win: false, over: true };
+  const me = moves.length % 2 === 0 ? 1 : 2, xy = i => [i % N + ox, ((i / N) | 0) + oy];
+  deadline = Date.now() + 8000; vn = 0; vlimit = 1e6;
+  try {
+    let r = vcf(me, 24);
+    if (r >= 0) return { win: true, move: xy(r), kind: 'vcf' };
+    for (let d = 1; d <= vctMax; d++) { vn = 0; r = vct(me, d); if (r >= 0) return { win: true, move: xy(r), kind: 'vct', depth: d }; }
+  } catch (e) { if (e !== TO) throw e; }
+  return { win: false };
+}
+function handle(m) { if (m.cmd === 'win') return winCheck(m.moves); return m.cmd === 'pre' ? pre(m.moves, m.time, m.t0) : searchRoots(m.moves, m.depth, m.roots, m.deadline, m.alpha); }
 onmessage = e => postMessage(Object.assign({ rid: e.data.rid }, handle(e.data)));
